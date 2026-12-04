@@ -110,5 +110,4 @@ export function useSalaTiempoReal(salaId: string | null, opciones: Opciones = {}
     return { ok: false }
   }, [salaId])
 
-  return { estado, errorConexion, mensajes, participantes, enviar, salir, avisar, agregarMensajes }
-}
+return { estado, errorConexion, mensajes, participantes, enviar, salir, avisar, agregarMensajes, socketRef }}
