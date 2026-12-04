@@ -11,12 +11,13 @@ import EstadoConexion from '../components/sala/EstadoConexion'
 import Participantes from '../components/sala/Participantes'
 import { useHistorial } from '../hooks/useHistorial'
 import { useSalaTiempoReal } from '../hooks/useSalaTiempoReal'
+import { useVideollamada } from '../hooks/useVideoLLamada' // <-- IMPORT DEL HOOK
+import { CuadriculaVideos } from '../components/sala/CuadriculaVideos'
+import type { Participante } from '../components/sala/CuadriculaVideos'
 import { eliminarSala, ErrorApi, unirseASala } from '../services/api'
 import type { Sala as TipoSala } from '../services/api'
 import { auth } from '../services/firebase'
 
-// Interior de la sala: zonas de chat, participantes y acciones.
-// Al abrirla (desde el panel o con un enlace directo) se registra la membresía (US-08) y se conecta al tiempo real (US-10).
 export default function Sala() {
   const { id = '' } = useParams()
   const { state } = useLocation()
@@ -49,11 +50,9 @@ export default function Sala() {
   }, [id])
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void cargar()
   }, [cargar])
 
-  // US-07: el anfitrión cambió el nombre o eliminó la sala (aviso desde el tiempo real).
   const tiempoReal = useSalaTiempoReal(sala?.id ?? null, {
     onSalaActualizada: (nueva) => {
       setSala((actual) => (actual ? { ...actual, nombre: nueva.nombre } : actual))
@@ -61,7 +60,11 @@ export default function Sala() {
     },
     onSalaEliminada: () => setSalaEliminada(true),
   })
+  
   const historial = useHistorial(sala?.id ?? null, tiempoReal.agregarMensajes)
+  
+  // --- VIDEOLLAMADA ---
+  const video = useVideollamada(tiempoReal.socketRef, tiempoReal.estado === 'conectado')
 
   async function eliminar() {
     if (!sala) return
@@ -108,6 +111,19 @@ export default function Sala() {
   }
 
   const esAnfitrion = sala.esCreador !== false
+
+  const participantesVideo: Participante[] = [
+    ...(video.local
+      ? [{ id: 'local', nombre: 'Tú', stream: video.local, camara: video.camaraActiva, microfono: video.microfonoActivo, local: true }]
+      : []),
+    ...video.remotos.map((r) => ({
+      id: r.id,
+      nombre: r.usuario.username,
+      stream: r.stream,
+      camara: r.camara,
+      microfono: r.microfono,
+    })),
+  ]
 
   if (editando) {
     return (
@@ -180,7 +196,58 @@ export default function Sala() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="order-2 lg:order-1">
+        <div className="order-2 lg:order-1 flex flex-col gap-4">
+          
+
+
+          <div role="status" aria-live="polite" className="sr-only">{video.anuncio}</div>
+
+          {video.estado === 'inactiva' && (
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-borde bg-white p-8">
+              {video.error && <Mensaje tipo="error">{video.error}</Mensaje>}
+              <Boton type="button" disabled={tiempoReal.estado !== 'conectado'} onClick={() => void video.unirse()}>
+                Unirse a la videollamada
+              </Boton>
+            </div>
+          )}
+
+          {(video.estado === 'pidiendo-permisos' || video.estado === 'conectando') && (
+            <div className="rounded-xl border border-borde bg-white p-8">
+              <Carga texto="Conectando a la videollamada…" className="justify-center" />
+            </div>
+          )}
+
+          {video.estado === 'error' && (
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-borde bg-white p-8">
+              <Mensaje tipo="error">{video.error}</Mensaje>
+              <Boton type="button" onClick={() => void video.unirse()}>Reintentar</Boton>
+            </div>
+          )}
+
+          {video.estado === 'en-llamada' && (
+            <div className="flex flex-col gap-3">
+              {video.error && (
+                <div role="status" className="rounded-lg border border-advertencia bg-[#FFFBEB] px-4 py-3 text-texto">
+                  {video.error}
+                </div>
+              )}
+              {participantesVideo.length === 0 ? (
+                <p className="rounded-xl border border-borde bg-white p-8 text-center text-texto-secundario">
+                  Aún no hay nadie en la videollamada. Comparte el ID de la sala para que tus compañeros se unan.
+                </p>
+              ) : (
+                <CuadriculaVideos participantes={participantesVideo} />
+              )}
+              <div className="flex justify-center">
+                <Boton type="button" tipo="secundario" onClick={() => void video.salir()}>
+                  Salir de la videollamada
+                </Boton>
+              </div>
+            </div>
+          )}
+
+
+
           <Chat
             mensajes={tiempoReal.mensajes}
             miUid={miUid}
