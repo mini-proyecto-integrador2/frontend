@@ -143,7 +143,7 @@ export default function Sala() {
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6 sm:py-10">
+    <section className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 sm:py-10">
       {state?.recienCreada && (
         <Mensaje tipo="exito">Sala creada. Comparte el ID con tus compañeros para que se unan.</Mensaje>
       )}
@@ -195,11 +195,9 @@ export default function Sala() {
         {aviso && <Mensaje tipo="exito">{aviso}</Mensaje>}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="order-2 lg:order-1 flex flex-col gap-4">
-          
-
-
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
+        {/* Izquierda: videollamada */}
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
           <div role="status" aria-live="polite" className="sr-only">{video.anuncio}</div>
 
           {video.estado === 'inactiva' && (
@@ -238,16 +236,35 @@ export default function Sala() {
               ) : (
                 <CuadriculaVideos participantes={participantesVideo} />
               )}
-              <div className="flex justify-center">
+              <div role="group" aria-label="Controles de la videollamada" className="flex flex-wrap justify-center gap-2">
+                <Boton
+                  type="button"
+                  tipo="secundario"
+                  aria-pressed={!video.camaraActiva}
+                  disabled={!video.local?.getVideoTracks().length}
+                  onClick={video.alternarCamara}
+                >
+                  {video.camaraActiva ? 'Apagar cámara' : 'Encender cámara'}
+                </Boton>
+                <Boton
+                  type="button"
+                  tipo="secundario"
+                  aria-pressed={!video.microfonoActivo}
+                  disabled={!video.local?.getAudioTracks().length}
+                  onClick={video.alternarMicrofono}
+                >
+                  {video.microfonoActivo ? 'Silenciar micrófono' : 'Activar micrófono'}
+                </Boton>
                 <Boton type="button" tipo="secundario" onClick={() => void video.salir()}>
                   Salir de la videollamada
                 </Boton>
               </div>
             </div>
           )}
+        </div>
 
-
-
+        {/* Derecha: chat */}
+        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <Chat
             mensajes={tiempoReal.mensajes}
             miUid={miUid}
@@ -274,7 +291,8 @@ export default function Sala() {
             }
           />
         </div>
-        <div className="order-1 lg:order-2">
+
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
           <Participantes participantes={tiempoReal.participantes} anfitrionUid={sala.anfitrion.uid} miUid={miUid} />
         </div>
       </div>
