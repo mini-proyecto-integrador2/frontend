@@ -30,6 +30,7 @@ export default function Sala() {
   const [confirmarEliminar, setConfirmarEliminar] = useState(false)
   const [eliminando, setEliminando] = useState(false)
   const [errorEliminar, setErrorEliminar] = useState('')
+  const [anuncioControl, setAnuncioControl] = useState('') // «Micrófono apagado», para lectores de pantalla
   const [salaEliminada, setSalaEliminada] = useState(false)
   const miUid = auth.currentUser?.uid
 
@@ -65,6 +66,18 @@ export default function Sala() {
   
   // --- VIDEOLLAMADA ---
   const video = useVideollamada(tiempoReal.socketRef, tiempoReal.estado === 'conectado')
+
+  // Cambiar micrófono/cámara y avisar el nuevo estado al lector de pantalla.
+  function alternarMicrofono() {
+    const quedaEncendido = !video.microfonoActivo
+    video.alternarMicrofono()
+    setAnuncioControl(`Micrófono ${quedaEncendido ? 'encendido' : 'apagado'}`)
+  }
+  function alternarCamara() {
+    const quedaEncendida = !video.camaraActiva
+    video.alternarCamara()
+    setAnuncioControl(`Cámara ${quedaEncendida ? 'encendida' : 'apagada'}`)
+  }
 
   async function eliminar() {
     if (!sala) return
@@ -199,6 +212,7 @@ export default function Sala() {
         {/* Izquierda: videollamada */}
         <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
           <div role="status" aria-live="polite" className="sr-only">{video.anuncio}</div>
+          <div role="status" aria-live="polite" className="sr-only">{anuncioControl}</div>
 
           {video.estado === 'inactiva' && (
             <div className="flex flex-col items-center gap-3 rounded-xl border border-borde bg-white p-8">
@@ -240,22 +254,24 @@ export default function Sala() {
                 <Boton
                   type="button"
                   tipo="secundario"
-                  aria-pressed={!video.camaraActiva}
+                  title={video.camaraActiva ? 'Apagar cámara' : 'Encender cámara'}
+                  aria-label={video.camaraActiva ? 'Apagar cámara. La cámara está encendida' : 'Encender cámara. La cámara está apagada'}
                   disabled={!video.local?.getVideoTracks().length}
-                  onClick={video.alternarCamara}
+                  onClick={alternarCamara}
                 >
                   {video.camaraActiva ? 'Apagar cámara' : 'Encender cámara'}
                 </Boton>
                 <Boton
                   type="button"
                   tipo="secundario"
-                  aria-pressed={!video.microfonoActivo}
+                  title={video.microfonoActivo ? 'Silenciar micrófono' : 'Activar micrófono'}
+                  aria-label={video.microfonoActivo ? 'Silenciar micrófono. El micrófono está encendido' : 'Activar micrófono. El micrófono está apagado'}
                   disabled={!video.local?.getAudioTracks().length}
-                  onClick={video.alternarMicrofono}
+                  onClick={alternarMicrofono}
                 >
                   {video.microfonoActivo ? 'Silenciar micrófono' : 'Activar micrófono'}
                 </Boton>
-                <Boton type="button" tipo="secundario" onClick={() => void video.salir()}>
+                <Boton type="button" tipo="secundario" title="Salir de la videollamada" onClick={() => void video.salir()}>
                   Salir de la videollamada
                 </Boton>
               </div>
