@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type Props = {
   stream: MediaStream | null
@@ -54,6 +54,7 @@ function IconoApagado({ tipo }: { tipo: 'microfono' | 'camara' }) {
 // US-09: un recuadro de la cuadrícula. Muestra el video, o el avatar con la inicial si no hay cámara.
 export function VideoRecuadro({ stream, nombre, camara, microfono, local = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
+  const [silenciado, setSilenciado] = useState(false)
 
   useEffect(() => {
     if (ref.current) ref.current.srcObject = stream
@@ -66,7 +67,7 @@ export function VideoRecuadro({ stream, nombre, camara, microfono, local = false
   return (
     <figure aria-label={etiqueta} className="relative aspect-video w-full overflow-hidden rounded-xl border border-borde bg-superficie">
       {/* El video propio va siempre silenciado para evitar el eco. Sin cámara se oculta con invisible (no hidden) para no cortar el audio. */}
-      <video ref={ref} autoPlay playsInline muted={local} className={`h-full w-full object-cover ${verVideo ? '' : 'invisible'}`} />
+      <video ref={ref} autoPlay playsInline muted={local || silenciado} className={`h-full w-full object-cover ${verVideo ? '' : 'invisible'}`} />
       {!verVideo && (
         <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
           <span
@@ -76,6 +77,17 @@ export function VideoRecuadro({ stream, nombre, camara, microfono, local = false
             {nombre.charAt(0).toUpperCase()}
           </span>
         </div>
+      )}
+      {/* Silenciar el audio de otra persona (solo para uno mismo). Se alcanza con teclado y anuncia su estado. */}
+      {!local && (
+        <button
+          type="button"
+          aria-pressed={silenciado}
+          onClick={() => setSilenciado((s) => !s)}
+          className="absolute right-2 top-2 rounded-md bg-black/70 px-3 py-1.5 text-sm font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white"
+        >
+          {silenciado ? `Activar audio de ${nombre}` : `Silenciar a ${nombre}`}
+        </button>
       )}
       {/* La información ya está en el aria-label de la figura, por eso el pie se oculta a los lectores de pantalla. */}
       <figcaption aria-hidden="true" className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-black/70 px-3 py-2 text-sm text-white">
