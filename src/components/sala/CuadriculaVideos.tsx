@@ -9,6 +9,7 @@ export type Participante = {
   local?: boolean
 }
 
+
 // 1 persona: un recuadro grande · 2: dos columnas (una en celular) · 3–4: 2×2 · 5 o más: 3 columnas (2 en celular).
 function clasesGrid(total: number) {
   if (total <= 1) return 'mx-auto max-w-3xl grid-cols-1'
@@ -18,8 +19,28 @@ function clasesGrid(total: number) {
 }
 
 // US-09: la cuadrícula se reorganiza según el número de personas sin deformar los videos.
-export function CuadriculaVideos({ participantes }: { participantes: Participante[] }) {
+export function CuadriculaVideos({ participantes, principalId = null }: { participantes: Participante[]; principalId?: string | null }) {
   if (participantes.length === 0) return null
+  const principal = principalId ? participantes.find((p) => p.id === principalId) : undefined
+
+  // US-14: quien presenta ocupa el recuadro grande y los demás quedan en una fila pequeña debajo.
+  if (principal) {
+    const resto = participantes.filter((p) => p.id !== principal.id)
+    return (
+      <div className="flex flex-col gap-3">
+        <div role="group" aria-label="Pantalla compartida" className="mx-auto w-full max-w-5xl">
+          <VideoRecuadro stream={principal.stream} nombre={principal.nombre} camara={principal.camara} microfono={principal.microfono} local={principal.local} presentando />
+        </div>
+        {resto.length > 0 && (
+          <div role="group" aria-label="Otros participantes de la videollamada" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {resto.map((p) => (
+              <VideoRecuadro key={p.id} stream={p.stream} nombre={p.nombre} camara={p.camara} microfono={p.microfono} local={p.local} />
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
   const soloYo = participantes.length === 1 && participantes[0].local
 
   return (

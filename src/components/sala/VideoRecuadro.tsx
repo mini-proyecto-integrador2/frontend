@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { IconoParlante, IconoParlanteApagado } from './IconosControl'
 
 type Props = {
   stream: MediaStream | null
@@ -6,6 +7,7 @@ type Props = {
   camara: boolean
   microfono: boolean
   local?: boolean
+  presentando?: boolean // este recuadro muestra una pantalla compartida
 }
 
 // Colores de los avatares A–D de la guía visual; el color se elige según el nombre para que sea estable.
@@ -52,7 +54,7 @@ function IconoApagado({ tipo }: { tipo: 'microfono' | 'camara' }) {
 }
 
 // US-09: un recuadro de la cuadrícula. Muestra el video, o el avatar con la inicial si no hay cámara.
-export function VideoRecuadro({ stream, nombre, camara, microfono, local = false }: Props) {
+export function VideoRecuadro({ stream, nombre, camara, microfono, local = false, presentando = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
   const [silenciado, setSilenciado] = useState(false)
 
@@ -61,13 +63,13 @@ export function VideoRecuadro({ stream, nombre, camara, microfono, local = false
   }, [stream])
 
   const verVideo = camara && stream !== null
-  const nombreVisible = `${nombre}${local ? ' (tú)' : ''}`
-  const etiqueta = `${nombreVisible}: micrófono ${microfono ? 'encendido' : 'apagado'}, cámara ${camara ? 'encendida' : 'apagada'}`
+  const nombreVisible = local ? 'Tú' : nombre
+  const etiqueta = `${presentando ? `Pantalla de ${nombreVisible}. ` : ''}${nombreVisible}: micrófono ${microfono ? 'encendido' : 'apagado'}, cámara ${camara ? 'encendida' : 'apagada'}`
 
   return (
     <figure aria-label={etiqueta} className="relative aspect-video w-full overflow-hidden rounded-xl border border-borde bg-superficie">
       {/* El video propio va siempre silenciado para evitar el eco. Sin cámara se oculta con invisible (no hidden) para no cortar el audio. */}
-      <video ref={ref} autoPlay playsInline muted={local || silenciado} className={`h-full w-full object-cover ${verVideo ? '' : 'invisible'}`} />
+      <video ref={ref} autoPlay playsInline muted={local || silenciado} className={`h-full w-full ${presentando ? 'bg-black object-contain' : 'object-cover'} ${verVideo ? '' : 'invisible'}`} />
       {!verVideo && (
         <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
           <span
@@ -82,12 +84,18 @@ export function VideoRecuadro({ stream, nombre, camara, microfono, local = false
       {!local && (
         <button
           type="button"
-          aria-pressed={silenciado}
+          title={silenciado ? `Activar audio de ${nombre}` : `Silenciar a ${nombre}`}
+          aria-label={silenciado ? `Activar audio de ${nombre}` : `Silenciar a ${nombre}`}
           onClick={() => setSilenciado((s) => !s)}
-          className="absolute right-2 top-2 rounded-md bg-black/70 px-3 py-1.5 text-sm font-semibold text-white hover:bg-black focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white"
+          className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-md bg-black/70 text-white hover:bg-black focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white"
         >
-          {silenciado ? `Activar audio de ${nombre}` : `Silenciar a ${nombre}`}
+          {silenciado ? <IconoParlanteApagado /> : <IconoParlante />}
         </button>
+      )}
+      {presentando && (
+        <span aria-hidden="true" className="absolute left-2 top-2 rounded-md bg-primario px-2 py-1 text-xs font-semibold text-white">
+          Presentando
+        </span>
       )}
       {/* La información ya está en el aria-label de la figura, por eso el pie se oculta a los lectores de pantalla. */}
       <figcaption aria-hidden="true" className="absolute inset-x-0 bottom-0 flex items-center gap-2 bg-black/70 px-3 py-2 text-sm text-white">

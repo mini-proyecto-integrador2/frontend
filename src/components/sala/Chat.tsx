@@ -96,7 +96,7 @@ export default function Chat({ mensajes, miUid, estado, onEnviar, encabezadoList
             }}
             maxLength={TEXTO_MAXIMO}
             autoComplete="off"
-            placeholder={conectado ? 'Escribe un mensaje y presiona Enter' : 'Esperando conexión…'}
+            placeholder={conectado ? 'Escribe un mensaje' : 'Esperando conexión…'}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? idError : undefined}
             className={`min-w-0 flex-1 rounded-lg border bg-white px-4 py-3 text-texto placeholder:text-texto-secundario focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2 ${error ? 'border-error' : 'border-borde'}`}

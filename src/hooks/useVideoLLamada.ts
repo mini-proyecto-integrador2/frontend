@@ -15,10 +15,11 @@ export type ParticipanteVideo = {
   usuario: Autor
   camara: boolean
   microfono: boolean
+  pantalla: boolean // está compartiendo pantalla (US-14)
   stream: MediaStream | null
 }
 
-type ResumenServidor = { id: string; usuario: Autor; camara: boolean; microfono: boolean }
+type ResumenServidor = { id: string; usuario: Autor; camara: boolean; microfono: boolean; pantalla?: boolean }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Escucha = [string, (datos: any) => void]
@@ -26,7 +27,14 @@ type Escucha = [string, (datos: any) => void]
 const MSG_SIN_PERMISOS =
   'No pudimos usar la cámara ni el micrófono. Revisa los permisos del navegador (candado junto a la dirección). ' +
   'Puedes ver y oír a los demás y el chat sigue disponible.'
+const MSG_SIN_PANTALLA = 'Tu navegador no permite compartir pantalla.'
+const MSG_PANTALLA_ERROR = 'No pudimos compartir la pantalla. Intenta de nuevo.'
 const MSG_SOLO_AUDIO = 'No pudimos usar la cámara. Entraste solo con audio.'
+
+// El emisor de video de la conexión: por ahí se cambia la cámara por la pantalla con replaceTrack (sin renegociar).
+function emisorDeVideo(pc: RTCPeerConnection) {
+  return pc.getTransceivers().find((t) => t.receiver.track.kind === 'video')?.sender
+}
 
 async function pedirMedios(): Promise<{ stream: MediaStream | null; aviso: string }> {
   try {
@@ -50,8 +58,12 @@ export function useVideollamada(socketRef: MutableRefObject<Socket | null>, cone
   const [camaraActiva, setCamaraActiva] = useState(false)
   const [microfonoActivo, setMicrofonoActivo] = useState(false)
   const [remotos, setRemotos] = useState<ParticipanteVideo[]>([])
+  const [presentador, setPresentador] = useState<{ id: string; nombre: string } | null>(null) // otra persona presenta
+  const [pantallaStream, setPantallaStream] = useState<MediaStream | null>(null) // yo presento
+  const [errorPantalla, setErrorPantalla] = useState('')
 
   const localRef = useRef<MediaStream | null>(null)
+  const pantallaRef = useRef<MediaStream | null>(null)
   const iceRef = useRef<RTCIceServer[]>([])
   const peers = useRef(new Map<string, RTCPeerConnection>())
   const pendientes = useRef(new Map<string, RTCIceCandidateInit[]>())
@@ -71,7 +83,7 @@ export function useVideollamada(socketRef: MutableRefObject<Socket | null>, cone
       const i = actuales.findIndex((r) => r.id === id)
       if (i === -1) {
         if (!cambios.usuario) return actuales
-        return [...actuales, { id, usuario: cambios.usuario, camara: false, microfono: false, stream: null, ...cambios }]
+        return [...actuales, { id, usuario: cambios.usuario, camara: false, microfono: false, pantalla: false, stream: null, ...cambios }]
       }
       const copia = [...actuales]
       copia[i] = { ...copia[i], ...cambios }
@@ -97,9 +109,13 @@ export function useVideollamada(socketRef: MutableRefObject<Socket | null>, cone
         tipos.add(t.kind)
       })
       // Sin cámara o sin micrófono propios igual se puede ver y oír a los demás.
+      // El video queda en sendrecv aunque no haya cámara: así replaceTrack puede poner la pantalla más tarde.
       for (const tipo of ['audio', 'video'] as const) {
-        if (!tipos.has(tipo)) pc.addTransceiver(tipo, { direction: 'recvonly' })
+        if (!tipos.has(tipo)) pc.addTransceiver(tipo, { direction: tipo === 'video' ? 'sendrecv' : 'recvonly' })
       }
+      // Si ya estoy presentando, quien llega recibe la pantalla y no la cámara.
+      const pistaPantalla = pantallaRef.current?.getVideoTracks()[0]
+      if (pistaPantalla) void emisorDeVideo(pc)?.replaceTrack(pistaPantalla).catch(() => undefined)
       pc.onicecandidate = (e) => {
         if (e.candidate) enviar('rtc:candidato', { para: id, candidato: e.candidate.toJSON() })
       }
@@ -127,6 +143,14 @@ export function useVideollamada(socketRef: MutableRefObject<Socket | null>, cone
     pendientes.current.clear()
     localRef.current?.getTracks().forEach((t) => t.stop())
     localRef.current = null
+    pantallaRef.current?.getTracks().forEach((t) => {
+      t.onended = null
+      t.stop()
+    })
+    pantallaRef.current = null
+    setPantallaStream(null)
+    setPresentador(null)
+    setErrorPantalla('')
     activa.current = false
     setLocal(null)
     setRemotos([])
@@ -200,7 +224,19 @@ export function useVideollamada(socketRef: MutableRefObject<Socket | null>, cone
     escuchar('rtc:estado', (m: { id: string; camara: boolean; microfono: boolean }) => {
       actualizarRemoto(m.id, { camara: m.camara, microfono: m.microfono })
     })
+    escuchar('rtc:pantalla', (m: { id: string; usuario: Autor; activa: boolean }) => {
+      if (m.id === socket.id) return
+      actualizarRemoto(m.id, { usuario: m.usuario, pantalla: m.activa })
+      if (m.activa) {
+        setPresentador({ id: m.id, nombre: m.usuario.username })
+        setAnuncio(`${m.usuario.username} está presentando`)
+      } else {
+        setPresentador((actual) => (actual?.id === m.id ? null : actual))
+        setAnuncio(`${m.usuario.username} dejó de presentar`)
+      }
+    })
     escuchar('rtc:salio', (m: { id: string; usuario?: Autor }) => {
+      setPresentador((actual) => (actual?.id === m.id ? null : actual))
       cerrarPeer(m.id)
       setRemotos((actuales) => actuales.filter((r) => r.id !== m.id))
       if (m.usuario) setAnuncio(`${m.usuario.username} salió de la videollamada`)
@@ -215,10 +251,15 @@ export function useVideollamada(socketRef: MutableRefObject<Socket | null>, cone
     }
     setEstado('en-llamada')
 
+    const yaEstaban = (r.participantes as ResumenServidor[] | undefined) ?? []
+    // Si alguien ya presentaba, se muestra el modo presentación desde el primer momento.
+    const quien = typeof r.presentando === 'string' ? yaEstaban.find((p) => p.id === r.presentando) : undefined
+    if (quien) setPresentador({ id: quien.id, nombre: quien.usuario.username })
+
     // Quien entra envía una oferta a cada persona que ya estaba en la llamada.
-    for (const p of (r.participantes as ResumenServidor[] | undefined) ?? []) {
+    for (const p of yaEstaban) {
       try {
-        actualizarRemoto(p.id, { usuario: p.usuario, camara: p.camara, microfono: p.microfono })
+        actualizarRemoto(p.id, { usuario: p.usuario, camara: p.camara, microfono: p.microfono, pantalla: !!p.pantalla })
         const pc = crearPeer(p.id, p.usuario)
         const oferta = await pc.createOffer()
         await pc.setLocalDescription(oferta)
@@ -255,6 +296,67 @@ export function useVideollamada(socketRef: MutableRefObject<Socket | null>, cone
   const alternarCamara = useCallback(() => alternar('camara'), [alternar])
   const alternarMicrofono = useCallback(() => alternar('microfono'), [alternar])
 
+  // US-14: dejar de presentar (botón de la app, «Dejar de compartir» del navegador o tecla Esc).
+  const detenerPantalla = useCallback(() => {
+    const pantalla = pantallaRef.current
+    if (!pantalla) return
+    pantallaRef.current = null
+    const camara = localRef.current?.getVideoTracks()[0] ?? null // si estaba apagada, vuelve con enabled = false
+    peers.current.forEach((pc) => void emisorDeVideo(pc)?.replaceTrack(camara).catch(() => undefined))
+    pantalla.getTracks().forEach((t) => {
+      t.onended = null
+      t.stop()
+    })
+    setPantallaStream(null)
+    enviar('rtc:pantalla', { activa: false })
+    setAnuncio('Dejaste de presentar tu pantalla')
+  }, [enviar])
+
+  // US-14: empezar a presentar. El servidor decide si nadie más presenta; la llamada no se corta.
+  const iniciarPantalla = useCallback(async () => {
+    const socket = socketRef.current
+    if (!socket?.connected || !activa.current || pantallaRef.current) return
+    setErrorPantalla('')
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      setErrorPantalla(MSG_SIN_PANTALLA)
+      return
+    }
+    const r = await emitir(socket, 'rtc:pantalla', { activa: true })
+    if (!r.ok) {
+      setErrorPantalla(r.error?.message ?? MSG_PANTALLA_ERROR)
+      return
+    }
+    let captura: MediaStream
+    try {
+      captura = await navigator.mediaDevices.getDisplayMedia({ video: true })
+    } catch (e) {
+      enviar('rtc:pantalla', { activa: false })
+      // Si la persona cancela el diálogo no es un error.
+      if (!(e instanceof DOMException && e.name === 'NotAllowedError')) setErrorPantalla(MSG_PANTALLA_ERROR)
+      return
+    }
+    const pista = captura.getVideoTracks()[0]
+    if (!activa.current || !pista) {
+      captura.getTracks().forEach((t) => t.stop())
+      enviar('rtc:pantalla', { activa: false })
+      return
+    }
+    pantallaRef.current = captura
+    pista.onended = () => detenerPantalla()
+    peers.current.forEach((pc) => void emisorDeVideo(pc)?.replaceTrack(pista).catch(() => undefined))
+    setPantallaStream(captura)
+    setAnuncio('Estás presentando tu pantalla')
+  }, [socketRef, enviar, detenerPantalla])
+
+  useEffect(() => {
+    if (!pantallaStream) return
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') detenerPantalla()
+    }
+    window.addEventListener('keydown', alTeclear)
+    return () => window.removeEventListener('keydown', alTeclear)
+  }, [pantallaStream, detenerPantalla])
+
   // Si se cae la conexión con la sala, el servidor saca al usuario de la llamada: se cierra todo y se avisa.
   useEffect(() => {
     if (!conectado && activa.current) {
@@ -276,6 +378,12 @@ export function useVideollamada(socketRef: MutableRefObject<Socket | null>, cone
     camaraActiva,
     microfonoActivo,
     remotos,
+    presentador,
+    pantallaStream,
+    errorPantalla,
+    pantallaSoportada: typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getDisplayMedia,
+    iniciarPantalla,
+    detenerPantalla,
     unirse,
     salir,
     alternarCamara,
