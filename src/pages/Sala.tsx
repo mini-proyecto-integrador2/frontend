@@ -13,6 +13,16 @@ import { useHistorial } from '../hooks/useHistorial'
 import { useSalaTiempoReal } from '../hooks/useSalaTiempoReal'
 import { useVideollamada } from '../hooks/useVideoLLamada' // <-- IMPORT DEL HOOK
 import { CuadriculaVideos } from '../components/sala/CuadriculaVideos'
+import { ControlLlamada } from '../components/sala/ControlLlamada'
+import {
+  IconoCamara,
+  IconoCamaraApagada,
+  IconoMicrofono,
+  IconoMicrofonoApagado,
+  IconoPantalla,
+  IconoPantallaApagada,
+  IconoSalir,
+} from '../components/sala/IconosControl'
 import type { Participante } from '../components/sala/CuadriculaVideos'
 import { eliminarSala, ErrorApi, unirseASala } from '../services/api'
 import type { Sala as TipoSala } from '../services/api'
@@ -32,6 +42,7 @@ export default function Sala() {
   const [errorEliminar, setErrorEliminar] = useState('')
   const [anuncioControl, setAnuncioControl] = useState('') // «Micrófono apagado», para lectores de pantalla
   const [salaEliminada, setSalaEliminada] = useState(false)
+  const [verBienvenida, setVerBienvenida] = useState(true) // «Sala creada» / «Te uniste» se ocultan solos
   const miUid = auth.currentUser?.uid
 
   const cargar = useCallback(async () => {
@@ -53,6 +64,11 @@ export default function Sala() {
   useEffect(() => {
     void cargar()
   }, [cargar])
+
+  useEffect(() => {
+    const t = setTimeout(() => setVerBienvenida(false), 6000)
+    return () => clearTimeout(t)
+  }, [])
 
   const tiempoReal = useSalaTiempoReal(sala?.id ?? null, {
     onSalaActualizada: (nueva) => {
@@ -127,16 +143,31 @@ export default function Sala() {
 
   const participantesVideo: Participante[] = [
     ...(video.local
-      ? [{ id: 'local', nombre: 'Tú', stream: video.local, camara: video.camaraActiva, microfono: video.microfonoActivo, local: true }]
+      ? [
+          {
+            id: 'local',
+            nombre: 'Tú',
+            // Mientras presento, mi recuadro muestra lo que comparto.
+            stream: video.pantallaStream ?? video.local,
+            camara: video.pantallaStream ? true : video.camaraActiva,
+            microfono: video.microfonoActivo,
+            local: true,
+          },
+        ]
       : []),
     ...video.remotos.map((r) => ({
       id: r.id,
       nombre: r.usuario.username,
       stream: r.stream,
-      camara: r.camara,
+      // Quien presenta siempre muestra video (aunque su cámara esté apagada).
+      camara: r.camara || r.id === video.presentador?.id,
       microfono: r.microfono,
     })),
   ]
+
+  const yoPresento = video.pantallaStream !== null
+  const principalId = yoPresento ? 'local' : (video.presentador?.id ?? null)
+  const otroPresenta = !yoPresento && video.presentador !== null
 
   if (editando) {
     return (
@@ -157,10 +188,10 @@ export default function Sala() {
 
   return (
     <section className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 py-6 sm:py-10">
-      {state?.recienCreada && (
+      {verBienvenida && state?.recienCreada && (
         <Mensaje tipo="exito">Sala creada. Comparte el ID con tus compañeros para que se unan.</Mensaje>
       )}
-      {state?.recienUnido && (
+      {verBienvenida && state?.recienUnido && (
         <Mensaje tipo="exito">Te uniste a la sala. Ya puedes chatear con el grupo.</Mensaje>
       )}
       {tiempoReal.estado === 'reconectando' && (
@@ -200,7 +231,7 @@ export default function Sala() {
             </>
           )}
           <Boton type="button" tipo="secundario" onClick={() => void salir()}>
-            Salir de la sala
+            Volver al panel
           </Boton>
         </div>
       </div>
@@ -243,38 +274,71 @@ export default function Sala() {
                   {video.error}
                 </div>
               )}
+              {(yoPresento || video.presentador) && (
+                <div className="flex items-center gap-2 rounded-lg border-2 border-primario bg-[#EFF6FF] px-4 py-3 font-semibold text-primario-oscuro">
+                  <IconoPantalla tamano={20} />
+                  <span>
+                    {yoPresento ? 'Estás presentando tu pantalla. Pulsa Esc para dejar de presentar.' : `${video.presentador?.nombre} está presentando`}
+                  </span>
+                </div>
+              )}
+              {video.errorPantalla && <Mensaje tipo="error">{video.errorPantalla}</Mensaje>}
               {participantesVideo.length === 0 ? (
                 <p className="rounded-xl border border-borde bg-white p-8 text-center text-texto-secundario">
                   Aún no hay nadie en la videollamada. Comparte el ID de la sala para que tus compañeros se unan.
                 </p>
               ) : (
-                <CuadriculaVideos participantes={participantesVideo} />
+                <CuadriculaVideos participantes={participantesVideo} principalId={principalId} />
               )}
-              <div role="group" aria-label="Controles de la videollamada" className="flex flex-wrap justify-center gap-2">
-                <Boton
-                  type="button"
-                  tipo="secundario"
-                  title={video.camaraActiva ? 'Apagar cámara' : 'Encender cámara'}
-                  aria-label={video.camaraActiva ? 'Apagar cámara. La cámara está encendida' : 'Encender cámara. La cámara está apagada'}
-                  disabled={!video.local?.getVideoTracks().length}
-                  onClick={alternarCamara}
-                >
-                  {video.camaraActiva ? 'Apagar cámara' : 'Encender cámara'}
-                </Boton>
-                <Boton
-                  type="button"
-                  tipo="secundario"
-                  title={video.microfonoActivo ? 'Silenciar micrófono' : 'Activar micrófono'}
-                  aria-label={video.microfonoActivo ? 'Silenciar micrófono. El micrófono está encendido' : 'Activar micrófono. El micrófono está apagado'}
-                  disabled={!video.local?.getAudioTracks().length}
-                  onClick={alternarMicrofono}
-                >
-                  {video.microfonoActivo ? 'Silenciar micrófono' : 'Activar micrófono'}
-                </Boton>
-                <Boton type="button" tipo="secundario" title="Salir de la videollamada" onClick={() => void video.salir()}>
-                  Salir de la videollamada
-                </Boton>
+              <div className="flex flex-wrap items-stretch justify-center gap-x-4 gap-y-3">
+                <div role="group" aria-label="Controles de la videollamada" className="flex flex-wrap justify-center gap-2">
+                  <ControlLlamada
+                    icono={video.microfonoActivo ? <IconoMicrofono /> : <IconoMicrofonoApagado />}
+                    etiqueta={video.microfonoActivo ? 'Silenciar micrófono' : 'Activar micrófono'}
+                    estado={video.microfonoActivo ? 'activo' : 'apagado'}
+                    title={video.microfonoActivo ? 'Silenciar micrófono' : 'Activar micrófono'}
+                    aria-label={video.microfonoActivo ? 'Silenciar micrófono. El micrófono está encendido' : 'Activar micrófono. El micrófono está apagado'}
+                    disabled={!video.local?.getAudioTracks().length}
+                    onClick={alternarMicrofono}
+                  />
+                  <ControlLlamada
+                    icono={video.camaraActiva ? <IconoCamara /> : <IconoCamaraApagada />}
+                    etiqueta={video.camaraActiva ? 'Apagar cámara' : 'Encender cámara'}
+                    estado={video.camaraActiva ? 'activo' : 'apagado'}
+                    title={video.camaraActiva ? 'Apagar cámara' : 'Encender cámara'}
+                    aria-label={video.camaraActiva ? 'Apagar cámara. La cámara está encendida' : 'Encender cámara. La cámara está apagada'}
+                    disabled={!video.local?.getVideoTracks().length}
+                    onClick={alternarCamara}
+                  />
+                  {video.pantallaSoportada && (
+                    <ControlLlamada
+                      icono={yoPresento ? <IconoPantallaApagada /> : <IconoPantalla />}
+                      etiqueta={yoPresento ? 'Dejar de compartir' : 'Compartir pantalla'}
+                      estado={yoPresento ? 'presentando' : 'activo'}
+                      title={otroPresenta ? `${video.presentador?.nombre} está presentando` : yoPresento ? 'Dejar de compartir pantalla' : 'Compartir pantalla'}
+                      aria-label={
+                        yoPresento
+                          ? 'Dejar de compartir pantalla. Estás presentando'
+                          : otroPresenta
+                            ? `Compartir pantalla no disponible. ${video.presentador?.nombre} está presentando`
+                            : 'Compartir pantalla. Nadie está presentando'
+                      }
+                      disabled={otroPresenta}
+                      onClick={() => (yoPresento ? video.detenerPantalla() : void video.iniciarPantalla())}
+                    />
+                  )}
+                </div>
+                {/* «Salir» va aparte y en rojo para no confundirlo con los controles de audio y video. */}
+                <div className="flex w-full items-center justify-center border-t border-borde pt-3 sm:w-auto sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                  <Boton type="button" tipo="peligro" className="gap-2" onClick={() => void video.salir()}>
+                    <IconoSalir />
+                    Salir de la videollamada
+                  </Boton>
+                </div>
               </div>
+              {!video.pantallaSoportada && (
+                <p className="text-center text-sm text-texto-secundario">Tu navegador no permite compartir pantalla.</p>
+              )}
             </div>
           )}
         </div>
