@@ -38,6 +38,9 @@ export default function LayoutBase() {
     contenido.current?.scrollIntoView()
   }
 
+  // El Inicio usa todo el ancho de la pantalla; el resto de pantallas conserva el ancho de lectura.
+  const ancho = pathname === '/' ? 'max-w-[1800px] md:px-10' : undefined
+
   return (
     <div className="flex min-h-screen flex-col">
       <a
@@ -47,13 +50,17 @@ export default function LayoutBase() {
       >
         Saltar al contenido
       </a>
-      <Encabezado />
-      <main id="contenido" ref={contenido} tabIndex={-1} className="flex-1 focus:outline-none">
-        <div className="mx-auto max-w-7xl">
+      <Encabezado ancho={ancho} />
+      <main id="contenido" ref={contenido} tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
+        {pathname === '/' ? (
           <Outlet />
-        </div>
+        ) : (
+          <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col">
+            <Outlet />
+          </div>
+        )}
       </main>
-      <Pie />
+      <Pie ancho={ancho} />
     </div>
   )
 }

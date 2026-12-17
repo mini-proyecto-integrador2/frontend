@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { signInWithEmailAndPassword } from 'firebase/auth'
+import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth'
 import Boton from '../components/Boton'
+import AyudaCampos from '../components/AyudaCampos'
 import Campo from '../components/Campo'
 import Carga from '../components/Carga'
+import LogoGoogle from '../components/LogoGoogle'
 import Mensaje from '../components/Mensaje'
 import { useSesion } from '../context/SesionContexto'
 import { ingresarConGoogle } from '../services/googleAuth'
@@ -48,6 +50,51 @@ export default function Ingresar() {
     Boolean((location.state as { cerradaSesion?: boolean } | null)?.cerradaSesion),
   )
   const [intentado, setIntentado] = useState(false)
+  const [recuperando, setRecuperando] = useState(false)
+  const [enlaceEnviado, setEnlaceEnviado] = useState(false)
+  const titulo = useRef<HTMLHeadingElement>(null)
+
+  function cambiarModo(recuperar: boolean) {
+    setRecuperando(recuperar)
+    setEnlaceEnviado(false)
+    setBanner('')
+    setErrores({})
+    // Mueve el foco al título nuevo para que el lector de pantalla anuncie el cambio.
+    setTimeout(() => titulo.current?.focus(), 0)
+  }
+
+  async function recuperar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault()
+    if (cargando) return
+    setEnlaceEnviado(false)
+    setBanner('')
+    if (!correo.trim()) {
+      setErrores({ correo: 'Escribe tu correo.' })
+      document.getElementById('ingresar-correo')?.focus()
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim())) {
+      setErrores({ correo: 'Escribe un correo válido, por ejemplo nombre@correounivalle.edu.co.' })
+      document.getElementById('ingresar-correo')?.focus()
+      return
+    }
+    setErrores({})
+    setTextoCarga('Enviando el enlace...')
+    setCargando(true)
+    try {
+      await sendPasswordResetEmail(auth, correo.trim())
+      setEnlaceEnviado(true)
+    } catch (error) {
+      const codigo = (error as { code?: string } | null)?.code ?? ''
+      // Por seguridad no se revela si el correo está registrado o no.
+      if (codigo === 'auth/user-not-found') setEnlaceEnviado(true)
+      else if (codigo === 'auth/too-many-requests') setBanner(MSG_MUCHOS_INTENTOS)
+      else if (codigo === 'auth/invalid-email') setErrores({ correo: 'Escribe un correo válido, por ejemplo nombre@correounivalle.edu.co.' })
+      else setBanner(MSG_CONEXION)
+    } finally {
+      setCargando(false)
+    }
+  }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -99,14 +146,63 @@ export default function Ingresar() {
   const bannerVisible = banner || (!intentado ? errorSesion : '')
 
   return (
-    <section className="mx-auto w-full max-w-lg px-4 py-10">
-      <div className="rounded-xl border border-borde bg-white p-6 sm:p-8">
-        <h1 className="text-2xl font-bold text-texto sm:text-3xl">Inicia sesión</h1>
-        <p className="mt-2 text-sm text-texto-secundario">
+    <section className="mx-auto w-full max-w-lg px-4 py-4">
+      <div className="rounded-xl border border-borde bg-white p-6">
+        {recuperando ? (
+          <>
+        <div className="flex items-center gap-1">
+          <h1 ref={titulo} tabIndex={-1} className="text-2xl font-bold text-texto focus:outline-none sm:text-3xl">Recupera tu contraseña</h1>
+          <AyudaCampos />
+        </div>
+        <p className="mt-2 text-base text-texto-secundario">
+          Escribe tu correo y te enviamos un enlace para crear una contraseña nueva.
+        </p>
+
+        <form onSubmit={recuperar} noValidate className="mt-4 flex flex-col gap-4">
+          {banner && <Mensaje tipo="error">{banner}</Mensaje>}
+          {enlaceEnviado && (
+            <Mensaje tipo="exito">
+              Si el correo está registrado, te enviamos un enlace para cambiar tu contraseña. Revisa también la carpeta de spam.
+            </Mensaje>
+          )}
+
+          <Campo
+            id="ingresar-correo"
+            type="email"
+            label="Correo *"
+            placeholder="nombre@correounivalle.edu.co"
+            autoComplete="email"
+            aria-required="true"
+            value={correo}
+            onChange={(e) => {
+              setCorreo(e.target.value)
+              if (errores.correo) setErrores((x) => ({ ...x, correo: undefined }))
+            }}
+            error={errores.correo}
+          />
+
+          <div className="flex flex-col gap-4">
+            <Boton type="submit" tipo="primario" className="w-full" disabled={cargando}>
+              Enviar enlace
+            </Boton>
+            {cargando && <Carga texto={textoCarga} className="justify-center" />}
+            <Boton type="button" tipo="secundario" className="w-full" onClick={() => cambiarModo(false)}>
+              Volver a ingresar
+            </Boton>
+          </div>
+        </form>
+          </>
+        ) : (
+          <>
+        <div className="flex items-center gap-1">
+          <h1 ref={titulo} tabIndex={-1} className="text-2xl font-bold text-texto focus:outline-none sm:text-3xl">Inicia sesión</h1>
+          <AyudaCampos />
+        </div>
+        <p className="mt-2 text-base text-texto-secundario">
           Ingresa con tu correo o con tu cuenta de Google.
         </p>
 
-        <form onSubmit={enviar} noValidate className="mt-6 flex flex-col gap-5">
+        <form onSubmit={enviar} noValidate className="mt-4 flex flex-col gap-4">
           {sesionCerrada && !bannerVisible && (
             <Mensaje tipo="exito">
               Cerraste sesión correctamente. Tus datos privados ya no se muestran.
@@ -120,6 +216,7 @@ export default function Ingresar() {
             label="Correo *"
             placeholder="nombre@correounivalle.edu.co"
             autoComplete="email"
+            aria-required="true"
             value={correo}
             onChange={(e) => {
               setCorreo(e.target.value)
@@ -131,6 +228,8 @@ export default function Ingresar() {
           <Campo
             id="ingresar-contrasena"
             type="password"
+            alternar
+            aria-required="true"
             label="Contraseña *"
             placeholder="Tu contraseña"
             autoComplete="current-password"
@@ -142,13 +241,21 @@ export default function Ingresar() {
             error={errores.contrasena}
           />
 
+          <button
+            type="button"
+            onClick={() => cambiarModo(true)}
+            className="-mt-2 w-fit rounded font-semibold text-primario underline hover:text-primario-oscuro focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2"
+          >
+            ¿Olvidaste tu contraseña?
+          </button>
+
           <div className="flex flex-col gap-4">
             <Boton type="submit" tipo="primario" className="w-full" disabled={cargando}>
               Ingresar
             </Boton>
             {cargando && <Carga texto={textoCarga} className="justify-center" />}
 
-            <div className="flex items-center gap-3 text-sm text-texto-secundario">
+            <div className="flex items-center gap-3 text-base text-texto-secundario">
               <span className="h-px flex-1 bg-borde" aria-hidden="true" />
               <span>o</span>
               <span className="h-px flex-1 bg-borde" aria-hidden="true" />
@@ -157,21 +264,24 @@ export default function Ingresar() {
             <Boton
               type="button"
               tipo="secundario"
-              className="w-full"
+              className="w-full gap-3"
               disabled={cargando}
               onClick={continuarConGoogle}
             >
+              <LogoGoogle />
               Continuar con Google
             </Boton>
           </div>
         </form>
 
-        <p className="mt-6 text-center text-sm text-texto-secundario">
+        <p className="mt-4 text-center text-base text-texto-secundario">
           ¿No tienes cuenta?{' '}
           <Link to="/registro" className="text-primario hover:underline">
             Regístrate
           </Link>
         </p>
+          </>
+        )}
       </div>
     </section>
   )

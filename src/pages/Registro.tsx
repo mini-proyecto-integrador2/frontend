@@ -2,9 +2,11 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { signInWithEmailAndPassword } from 'firebase/auth'
+import AyudaCampos from '../components/AyudaCampos'
 import Boton from '../components/Boton'
 import Campo from '../components/Campo'
 import Carga from '../components/Carga'
+import LogoGoogle from '../components/LogoGoogle'
 import Mensaje from '../components/Mensaje'
 import SelectorAvatar from '../components/SelectorAvatar'
 import type { AvatarId } from '../components/SelectorAvatar'
@@ -143,20 +145,29 @@ export default function Registro() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-lg px-4 py-10">
-      <div className="rounded-xl border border-borde bg-white p-6 sm:p-8">
-        <h1 className="text-2xl font-bold text-texto sm:text-3xl">Crea tu cuenta</h1>
-        <p className="mt-2 text-sm text-texto-secundario">
-          Completa tus datos para entrar al Salón de Estudio. Los campos con * son obligatorios.
+    <section className="mx-auto w-full max-w-3xl px-4 py-3">
+      <div className="rounded-xl border border-borde bg-white p-6">
+        <div className="flex items-center gap-1">
+          <h1 className="text-2xl font-bold text-texto sm:text-3xl">Crea tu cuenta</h1>
+          <AyudaCampos />
+        </div>
+        <p className="mt-2 text-base text-texto-secundario">
+          Completa tus datos para entrar al Salón de Estudio.
         </p>
 
-        <form onSubmit={enviar} noValidate className="mt-6 flex flex-col gap-5">
+        <form onSubmit={enviar} noValidate className="mt-4 grid gap-x-4 gap-y-3 md:grid-cols-2">
           {hayErrores ? (
-            <Mensaje tipo="error">
-              Revisa los campos marcados para continuar. Todavía no se creó tu cuenta.
-            </Mensaje>
+            <div className="md:col-span-2">
+              <Mensaje tipo="error">
+                Revisa los campos marcados para continuar. Todavía no se creó tu cuenta.
+              </Mensaje>
+            </div>
           ) : (
-            bannerServidor && <Mensaje tipo="error">{bannerServidor}</Mensaje>
+            bannerServidor && (
+              <div className="md:col-span-2">
+                <Mensaje tipo="error">{bannerServidor}</Mensaje>
+              </div>
+            )
           )}
 
           <Campo
@@ -164,6 +175,7 @@ export default function Registro() {
             label="Nombres *"
             placeholder="Ej.: Camila Andrea"
             autoComplete="given-name"
+            aria-required="true"
             value={valores.nombres}
             onChange={(e) => cambiar('nombres', e.target.value)}
             error={errores.nombres}
@@ -174,6 +186,7 @@ export default function Registro() {
             label="Apellidos *"
             placeholder="Ej.: Rojas Pérez"
             autoComplete="family-name"
+            aria-required="true"
             value={valores.apellidos}
             onChange={(e) => cambiar('apellidos', e.target.value)}
             error={errores.apellidos}
@@ -184,13 +197,12 @@ export default function Registro() {
             label="Nombre de usuario *"
             placeholder="Ej.: camila_rojas"
             autoComplete="username"
-            ayuda="Entre 3 y 20 caracteres: letras, números y guion bajo. Debe ser único."
+            aria-required="true"
+            ayuda="3 a 20 caracteres: letras, números y _ (único)."
             value={valores.usuario}
             onChange={(e) => cambiar('usuario', e.target.value)}
             error={errores.usuario}
           />
-
-          <SelectorAvatar value={avatar} onChange={setAvatar} />
 
           <div className="flex flex-col gap-2">
             <Campo
@@ -199,12 +211,13 @@ export default function Registro() {
               label="Correo institucional *"
               placeholder="nombre@correounivalle.edu.co"
               autoComplete="email"
+              aria-required="true"
               value={valores.correo}
               onChange={(e) => cambiar('correo', e.target.value)}
               error={errores.correo}
             />
             {correoYaRegistrado && (
-              <p className="text-center text-sm text-texto-secundario">
+              <p className="text-center text-base text-texto-secundario">
                 ¿Es tu cuenta?{' '}
                 <Link to="/ingresar" className="text-primario underline">
                   Ir a iniciar sesión
@@ -216,40 +229,47 @@ export default function Registro() {
           <Campo
             id="registro-contrasena"
             type="password"
+            alternar
             label="Contraseña *"
             placeholder="Mínimo 8 caracteres"
             autoComplete="new-password"
+            aria-required="true"
             ayuda="Mínimo 8 caracteres, con una letra y un número."
             value={valores.contrasena}
             onChange={(e) => cambiar('contrasena', e.target.value)}
             error={errores.contrasena}
           />
 
-          <div className="flex flex-col gap-4">
-            <Boton type="submit" tipo="primario" className="w-full" disabled={cargando}>
-              Crear cuenta
-            </Boton>
-            {cargando && <Carga texto={textoCarga} className="justify-center" />}
+          <SelectorAvatar value={avatar} onChange={setAvatar} />
 
-            <div className="flex items-center gap-3 text-sm text-texto-secundario">
-              <span className="h-px flex-1 bg-borde" aria-hidden="true" />
-              <span>o</span>
-              <span className="h-px flex-1 bg-borde" aria-hidden="true" />
+          <div className="flex flex-col gap-4 md:col-span-2">
+            <div className="flex flex-col gap-4 md:grid md:grid-cols-2">
+              <Boton type="submit" tipo="primario" className="w-full" disabled={cargando}>
+                Crear cuenta
+              </Boton>
+
+              <div className="flex items-center gap-3 text-base text-texto-secundario md:hidden">
+                <span className="h-px flex-1 bg-borde" aria-hidden="true" />
+                <span>o</span>
+                <span className="h-px flex-1 bg-borde" aria-hidden="true" />
+              </div>
+
+              <Boton
+                type="button"
+                tipo="secundario"
+                className="w-full gap-3"
+                disabled={cargando}
+                onClick={continuarConGoogle}
+              >
+                <LogoGoogle />
+                Continuar con Google
+              </Boton>
             </div>
-
-            <Boton
-              type="button"
-              tipo="secundario"
-              className="w-full"
-              disabled={cargando}
-              onClick={continuarConGoogle}
-            >
-              Continuar con Google
-            </Boton>
+            {cargando && <Carga texto={textoCarga} className="justify-center" />}
           </div>
         </form>
 
-        <p className="mt-6 text-center text-sm text-texto-secundario">
+        <p className="mt-4 text-center text-base text-texto-secundario">
           ¿Ya tienes cuenta?{' '}
           <Link to="/ingresar" className="text-primario hover:underline">
             Ingresar
