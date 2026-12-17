@@ -3,7 +3,7 @@ import LayoutBase from './layouts/LayoutBase'
 import Inicio from './pages/Inicio'
 import BaseTecnica from './pages/BaseTecnica'
 import NoEncontrada from './pages/NoEncontrada'
-import EnConstruccion from './pages/EnConstruccion'
+import Ayuda from './pages/Ayuda'
 import Registro from './pages/Registro'
 import RutaPrivada from './components/RutaPrivada'
 import Ingresar from './pages/Ingresar'
@@ -22,7 +22,7 @@ export default function App() {
         <Route path="/" element={<Inicio />} />
         <Route path="/ingresar" element={<Ingresar />} />
         <Route path="/registro" element={<Registro />} />
-        <Route path="/ayuda" element={<EnConstruccion titulo="Ayuda" sprint={6} />} />
+        <Route path="/ayuda" element={<Ayuda />} />
 
         {/* Privadas (protegidas por RutaPrivada) */}
         <Route element={<RutaPrivada />}>

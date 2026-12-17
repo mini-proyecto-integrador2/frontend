@@ -6,7 +6,34 @@ import { useSesion } from '../context/SesionContexto'
 
 // Encabezado público (mapa del sitio): logo + Ingresar/Registrarse o Cerrar sesión.
 // En celular las acciones se esconden detrás del botón de menú (44 px de área táctil).
-export default function Encabezado() {
+// «Ayuda»: botón suave con ícono, para que se vea como parte del encabezado y no compita con Ingresar/Registrarse.
+function EnlaceAyuda({ activo }: { activo: boolean }) {
+  return (
+    <Link
+      to="/ayuda"
+      aria-current={activo ? 'page' : undefined}
+      className={`flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold text-texto hover:bg-superficie focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2 ${activo ? 'bg-superficie' : ''}`}
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="size-5 text-primario"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
+      </svg>
+      Ayuda
+    </Link>
+  )
+}
+
+export default function Encabezado({ ancho = 'max-w-7xl md:px-16' }: { ancho?: string }) {
   const [abierto, setAbierto] = useState(false)
   const { pathname } = useLocation()
   const { usuario, cerrarSesion } = useSesion()
@@ -24,7 +51,7 @@ export default function Encabezado() {
 
   return (
     <header className="border-b border-superficie bg-fondo">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 md:px-16 md:py-4">
+      <div className={`mx-auto flex w-full ${ancho} items-center justify-between px-4 py-3 md:py-4`}>
         <Logo />
         <nav aria-label="Principal" className="hidden items-center gap-3 md:flex">
           {usuario ? (
@@ -36,14 +63,16 @@ export default function Encabezado() {
               <Link to="/perfil" className="rounded font-semibold text-primario underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2">
                 Mi perfil
               </Link>
+              <EnlaceAyuda activo={pathname === '/ayuda'} />
               <Boton tipo="secundario" onClick={salir}>
                 Cerrar sesión
               </Boton>
             </>
           ) : (
             <>
-              <BotonEnlace to="/ingresar" tipo="secundario">Ingresar</BotonEnlace>
-              <BotonEnlace to="/registro">Registrarse</BotonEnlace>
+              <EnlaceAyuda activo={pathname === '/ayuda'} />
+              {pathname !== '/ingresar' && <BotonEnlace to="/ingresar" tipo="secundario">Ingresar</BotonEnlace>}
+              {pathname !== '/registro' && <BotonEnlace to="/registro">Registrarse</BotonEnlace>}
             </>
           )}
         </nav>
@@ -82,14 +111,16 @@ export default function Encabezado() {
               <Link to="/perfil" className="rounded font-semibold text-primario underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2">
                 Mi perfil
               </Link>
+              <EnlaceAyuda activo={pathname === '/ayuda'} />
               <Boton tipo="secundario" onClick={salir}>
                 Cerrar sesión
               </Boton>
             </>
           ) : (
             <>
-              <BotonEnlace to="/ingresar" tipo="secundario">Ingresar</BotonEnlace>
-              <BotonEnlace to="/registro">Registrarse</BotonEnlace>
+              <EnlaceAyuda activo={pathname === '/ayuda'} />
+              {pathname !== '/ingresar' && <BotonEnlace to="/ingresar" tipo="secundario">Ingresar</BotonEnlace>}
+              {pathname !== '/registro' && <BotonEnlace to="/registro">Registrarse</BotonEnlace>}
             </>
           )}
         </nav>
