@@ -9,7 +9,8 @@ import Carga from '../components/Carga'
 import LogoGoogle from '../components/LogoGoogle'
 import Mensaje from '../components/Mensaje'
 import SelectorAvatar from '../components/SelectorAvatar'
-import type { AvatarId } from '../components/SelectorAvatar'
+import { AVATAR_POR_DEFECTO } from '../components/avatares'
+import type { AvatarId } from '../components/avatares'
 import { ingresarConGoogle } from '../services/googleAuth'
 import { auth } from '../services/firebase'
 import { ErrorApi, registrarUsuario } from '../services/api'
@@ -58,7 +59,7 @@ export default function Registro() {
     correo: '',
     contrasena: '',
   })
-  const [avatar, setAvatar] = useState<AvatarId>('A')
+  const [avatar, setAvatar] = useState<AvatarId>(AVATAR_POR_DEFECTO)
   const [errores, setErrores] = useState<Errores>({})
   const [bannerServidor, setBannerServidor] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -145,8 +146,8 @@ export default function Registro() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-3xl px-4 py-3">
-      <div className="rounded-xl border border-borde bg-white p-6">
+    <section className="mx-auto w-full max-w-3xl px-4 py-2">
+      <div className="rounded-xl border border-borde bg-white px-6 py-5">
         <div className="flex items-center gap-1">
           <h1 className="text-2xl font-bold text-texto sm:text-3xl">Crea tu cuenta</h1>
           <AyudaCampos />
@@ -155,7 +156,7 @@ export default function Registro() {
           Completa tus datos para entrar al Salón de Estudio.
         </p>
 
-        <form onSubmit={enviar} noValidate className="mt-4 grid gap-x-4 gap-y-3 md:grid-cols-2">
+        <form onSubmit={enviar} noValidate className="mt-3 grid gap-x-4 gap-y-2 md:grid-cols-2">
           {hayErrores ? (
             <div className="md:col-span-2">
               <Mensaje tipo="error">

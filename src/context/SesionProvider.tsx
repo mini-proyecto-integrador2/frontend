@@ -6,7 +6,7 @@ import { ErrorApi, obtenerMiPerfil } from '../services/api'
 import type { Perfil } from '../services/api'
 import { SesionContexto } from './SesionContexto'
 import type { Usuario } from './SesionContexto'
-import type { AvatarId } from '../components/SelectorAvatar'
+import type { AvatarId } from '../components/avatares'
 
 
 
