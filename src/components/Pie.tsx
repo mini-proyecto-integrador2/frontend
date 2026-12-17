@@ -9,7 +9,7 @@ export default function Pie({ ancho = 'max-w-7xl md:px-16' }: { ancho?: string }
       <div className={`mx-auto flex w-full ${ancho} flex-col gap-2 px-4 py-4`}>
         <nav aria-label="Pie de página" className="flex flex-wrap gap-x-6 gap-y-2">
           <Link to="/ayuda" className={enlace}>Ayuda</Link>
-          <Link to="/ayuda#accesibilidad" className={enlace}>Accesibilidad</Link>
+          <Link to="/accesibilidad" className={enlace}>Accesibilidad</Link>
           <Link to="/base-tecnica" className={enlace}>Base técnica</Link>
         </nav>
         <p className="text-sm text-texto-secundario">© 2026 Equipo En Punto · Univalle · Proyecto Integrador</p>
