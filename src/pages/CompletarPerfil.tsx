@@ -6,7 +6,8 @@ import Campo from '../components/Campo'
 import Carga from '../components/Carga'
 import Mensaje from '../components/Mensaje'
 import SelectorAvatar from '../components/SelectorAvatar'
-import type { AvatarId } from '../components/SelectorAvatar'
+import { AVATAR_POR_DEFECTO } from '../components/avatares'
+import type { AvatarId } from '../components/avatares'
 import { useSesion } from '../context/SesionContexto'
 import { ErrorApi, crearPerfilGoogle, obtenerMiPerfil } from '../services/api'
 
@@ -20,7 +21,7 @@ export default function CompletarPerfil() {
   const navigate = useNavigate()
   const { usuario: sesion, establecerPerfil, cerrarSesion } = useSesion()
   const [nombreUsuario, setNombreUsuario] = useState('')
-  const [avatar, setAvatar] = useState<AvatarId>('A')
+  const [avatar, setAvatar] = useState<AvatarId>(AVATAR_POR_DEFECTO)
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
 

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { AvatarId } from '../components/SelectorAvatar'
+import type { AvatarId } from '../components/avatares'
 import type { Perfil } from '../services/api'
 
 export type Usuario = {

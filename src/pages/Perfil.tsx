@@ -2,22 +2,20 @@ import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Boton, { BotonEnlace } from '../components/Boton'
+import AyudaCampos from '../components/AyudaCampos'
 import Campo from '../components/Campo'
 import Carga from '../components/Carga'
 import Mensaje from '../components/Mensaje'
 import ModalConfirmar from '../components/ModalConfirmar'
-import SelectorAvatar, { AVATARES } from '../components/SelectorAvatar'
-import type { AvatarId } from '../components/SelectorAvatar'
+import SelectorAvatar from '../components/SelectorAvatar'
+import { AVATAR_POR_DEFECTO, avatarValido } from '../components/avatares'
+import type { AvatarId } from '../components/avatares'
 import { useSesion } from '../context/SesionContexto'
 import { ErrorApi, actualizarMiPerfil, eliminarMiCuenta, obtenerMiPerfil } from '../services/api'
 
 const MSG_USUARIO_FORMATO = 'Usa entre 3 y 20 caracteres: letras, números o guion bajo.'
 const MSG_USUARIO_OCUPADO = 'Ese nombre de usuario ya está en uso. Prueba con otro.'
 const MSG_CONEXION = 'No pudimos guardar tus cambios. Revisa tu conexión e inténtalo de nuevo.'
-
-function avatarValido(valor: string): AvatarId {
-  return (AVATARES.find((a) => a.id === valor)?.id ?? 'A') as AvatarId
-}
 
 type Errores = { nombres?: string; apellidos?: string; username?: string }
 
@@ -33,7 +31,7 @@ export default function Perfil() {
   const [nombres, setNombres] = useState('')
   const [apellidos, setApellidos] = useState('')
   const [username, setUsername] = useState('')
-  const [avatar, setAvatar] = useState<AvatarId>('A')
+  const [avatar, setAvatar] = useState<AvatarId>(AVATAR_POR_DEFECTO)
   const [correo, setCorreo] = useState('')
   const [errores, setErrores] = useState<Errores>({})
   const [errorGeneral, setErrorGeneral] = useState('')
@@ -152,19 +150,23 @@ export default function Perfil() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-lg px-4 py-10">
-      <div className="rounded-xl border border-borde bg-white p-6 sm:p-8">
-        <h1 className="text-2xl font-bold text-texto sm:text-3xl">Mi perfil</h1>
-        <p className="mt-2 text-sm text-texto-secundario">
-          Estos son los datos que ven tus compañeros en el Salón de Estudio.
-        </p>
+    <section className="mx-auto w-full max-w-3xl px-4 py-2">
+      <div className="rounded-xl border border-borde bg-white p-6">
+        <div className="flex items-center gap-1">
+          <h1 className="text-2xl font-bold text-texto sm:text-3xl">Mi perfil</h1>
+          <AyudaCampos />
+        </div>
 
-        <form onSubmit={guardar} noValidate className="mt-6 flex flex-col gap-5">
+        <form onSubmit={guardar} noValidate className="mt-3 grid gap-x-4 gap-y-2 md:grid-cols-2">
           {/* Región viva: el lector de pantalla anuncia "Cambios guardados" sin mover el foco */}
-          <div role="status" aria-live="polite">
+          <div role="status" aria-live="polite" className="md:col-span-2 [&:empty]:-mb-3">
             {guardado && <Mensaje tipo="exito">Cambios guardados.</Mensaje>}
           </div>
-          {errorGeneral && <Mensaje tipo="error">{errorGeneral}</Mensaje>}
+          {errorGeneral && (
+            <div className="md:col-span-2">
+              <Mensaje tipo="error">{errorGeneral}</Mensaje>
+            </div>
+          )}
 
           <Campo
             id="perfil-nombres"
@@ -218,31 +220,34 @@ export default function Perfil() {
             }}
           />
 
-          <div className="flex flex-col gap-4">
-            <Boton type="submit" tipo="primario" className="w-full" disabled={guardando}>
-              Guardar cambios
-            </Boton>
+          <div className="flex flex-col gap-3 md:justify-end">
+            <div className="flex flex-col gap-3 md:flex-row">
+              <Boton type="submit" tipo="primario" className="w-full min-w-0 whitespace-nowrap px-2" disabled={guardando}>
+                Guardar cambios
+              </Boton>
+              <BotonEnlace to="/panel" tipo="secundario" className="w-full min-w-0 whitespace-nowrap px-2">
+                Volver al panel
+              </BotonEnlace>
+            </div>
             {guardando && <Carga texto="Guardando tus cambios..." className="justify-center" />}
-            <BotonEnlace to="/panel" tipo="secundario" className="w-full">
-              Volver al panel
-            </BotonEnlace>
           </div>
         </form>
       </div>
 
       {/* Zona de peligro: el rojo se usa solo para acciones destructivas */}
-      <div className="mt-6 rounded-xl border border-error bg-error-fondo p-6 sm:p-8">
-        <h2 className="text-xl font-bold text-error">Eliminar cuenta</h2>
-        <p className="mt-2 text-sm text-texto">
-          Si eliminas tu cuenta se borran tu perfil y tu nombre de usuario. Esta acción no se puede
-          deshacer.
-        </p>
-        {errorEliminar && (
-          <div className="mt-4">
-            <Mensaje tipo="error">{errorEliminar}</Mensaje>
-          </div>
-        )}
-        <Boton type="button" tipo="peligro" className="mt-4 w-full sm:w-auto" onClick={() => setConfirmando(true)}>
+      <div className="mt-2 flex flex-col gap-3 rounded-xl border border-error bg-error-fondo px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-error">Eliminar cuenta</h2>
+          <p className="text-base text-texto">
+            Se borran tu perfil y tu usuario. No se puede deshacer.
+          </p>
+          {errorEliminar && (
+            <div className="mt-2">
+              <Mensaje tipo="error">{errorEliminar}</Mensaje>
+            </div>
+          )}
+        </div>
+        <Boton type="button" tipo="peligro" className="w-full shrink-0 sm:w-auto" onClick={() => setConfirmando(true)}>
           Eliminar mi cuenta
         </Boton>
       </div>

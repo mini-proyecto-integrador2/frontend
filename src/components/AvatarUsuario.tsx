@@ -1,16 +1,17 @@
-import { AVATARES } from './SelectorAvatar'
-import type { AvatarId } from './SelectorAvatar'
+import DibujoAvatar from './DibujoAvatar'
+import { descomponer } from './avatares'
+import type { AvatarId } from './avatares'
 
-// Círculo con la letra y el color del avatar que la persona eligió. Es decorativo: el nombre va en el texto.
+// Círculo con el dibujo y el color del avatar que la persona eligió. Es decorativo: el nombre va en el texto.
 export default function AvatarUsuario({ avatar, className = 'size-8' }: { avatar: AvatarId; className?: string }) {
-  const a = AVATARES.find((x) => x.id === avatar) ?? AVATARES[0]
+  const { estilo } = descomponer(avatar)
   return (
     <span
       aria-hidden="true"
-      style={{ backgroundColor: a.color }}
-      className={`flex shrink-0 items-center justify-center rounded-full font-titulo text-sm font-semibold text-black ${className}`}
+      style={{ backgroundColor: estilo.color }}
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full ${className}`}
     >
-      {a.nombre}
+      <DibujoAvatar id={avatar} />
     </span>
   )
 }

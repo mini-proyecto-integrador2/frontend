@@ -1,13 +1,9 @@
 import { useId } from 'react'
+import DibujoAvatar from './DibujoAvatar'
+import { ESTILOS, TONOS, componer, descomponer } from './avatares'
+import type { AvatarId } from './avatares'
 
-export const AVATARES = [
-  { id: 'A', nombre: 'A', color: '#BFDBFE' },
-  { id: 'B', nombre: 'B', color: '#FDE68A' },
-  { id: 'C', nombre: 'C', color: '#BBF7D0' },
-  { id: 'D', nombre: 'D', color: '#FBCFE8' },
-] as const
-
-export type AvatarId = (typeof AVATARES)[number]['id']
+export type { AvatarId } from './avatares'
 
 type Props = {
   value: AvatarId
@@ -16,61 +12,86 @@ type Props = {
   ayuda?: string
 }
 
+const MARCA =
+  'absolute -right-1 -top-1 hidden h-5 w-5 items-center justify-center rounded-full bg-primario text-white shadow peer-checked:flex'
+
+function Check() {
+  return (
+    <span aria-hidden="true" className={MARCA}>
+      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="5 12 10 17 19 7" />
+      </svg>
+    </span>
+  )
+}
+
+// El avatar se arma con dos elecciones: el peinado (3 mujeres y 3 hombres) y el tono de piel.
 export default function SelectorAvatar({
   value,
   onChange,
   label = 'Avatar',
-  ayuda = 'Elige la imagen que verán tus compañeros',
+  ayuda = 'Elige cómo te verán tus compañeros',
 }: Props) {
-  const nombreGrupo = useId()
-  const idAyuda = `${nombreGrupo}-ayuda`
+  const id = useId()
+  const { estilo, tono } = descomponer(value)
 
   return (
-    <fieldset
-      className="flex flex-col gap-3"
-      aria-describedby={idAyuda}
-    >
+    <fieldset className="flex min-w-0 flex-col gap-1" aria-describedby={`${id}-ayuda`}>
       <legend className="mb-1 font-medium text-texto">{label}</legend>
 
-      <div className="flex flex-wrap gap-4">
-        {AVATARES.map((avatar) => (
-          <label key={avatar.id} className="relative cursor-pointer">
-            <input
-              type="radio"
-              name={nombreGrupo}
-              value={avatar.id}
-              checked={value === avatar.id}
-              onChange={() => onChange(avatar.id)}
-              className="peer sr-only"
-            />
-            <span
-              style={{ backgroundColor: avatar.color }}
-              className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-transparent font-titulo text-xl font-semibold text-black peer-checked:border-primario peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-4 peer-focus-visible:outline-primario-oscuro"
-            >
-              <span aria-hidden="true">{avatar.nombre}</span>
-              <span className="sr-only">Avatar {avatar.nombre}</span>
-            </span>
-            <span
-              aria-hidden="true"
-              className="absolute -right-1 -top-1 hidden h-6 w-6 items-center justify-center rounded-full bg-primario text-white shadow peer-checked:flex"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="5 12 10 17 19 7" />
-              </svg>
-            </span>
-          </label>
-        ))}
+      <div className="flex flex-col gap-2">
+        <fieldset className="min-w-0">
+          <legend className="mb-1 text-sm text-texto-secundario">Personaje</legend>
+          <div className="flex flex-wrap gap-2">
+            {ESTILOS.map((e) => (
+              <label key={e.id} className="relative cursor-pointer">
+                <input
+                  type="radio"
+                  name={`${id}-estilo`}
+                  value={e.id}
+                  checked={estilo.id === e.id}
+                  onChange={() => onChange(componer(e.id, tono.id))}
+                  className="peer sr-only"
+                />
+                <span
+                  style={{ backgroundColor: e.color }}
+                  className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-2 border-transparent peer-checked:border-primario peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primario-oscuro"
+                >
+                  <DibujoAvatar id={componer(e.id, tono.id)} />
+                  <span className="sr-only">{e.nombre}</span>
+                </span>
+                <Check />
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="min-w-0">
+          <legend className="mb-1 text-sm text-texto-secundario">Tono de piel</legend>
+          <div className="flex flex-wrap gap-2">
+            {TONOS.map((t) => (
+              <label key={t.id} className="relative cursor-pointer">
+                <input
+                  type="radio"
+                  name={`${id}-tono`}
+                  value={t.id}
+                  checked={tono.id === t.id}
+                  onChange={() => onChange(componer(estilo.id, t.id))}
+                  className="peer sr-only"
+                />
+                <span
+                  style={{ backgroundColor: t.color }}
+                  className="flex h-8 w-8 rounded-full border-2 border-texto/40 peer-checked:border-primario peer-checked:ring-2 peer-checked:ring-primario peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primario-oscuro"
+                >
+                  <span className="sr-only">{t.nombre}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
       </div>
 
-      <p id={idAyuda} className="text-sm text-texto-secundario">
+      <p id={`${id}-ayuda`} className="sr-only">
         {ayuda}
       </p>
     </fieldset>
