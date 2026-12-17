@@ -69,7 +69,7 @@ export default function SelectorAvatar({
         <fieldset className="min-w-0">
           <legend className="mb-1 text-sm text-texto-secundario">Tono de piel</legend>
           <div className="flex flex-wrap gap-2">
-            {TONOS.map((t) => (
+            {[...TONOS].reverse().map((t) => (
               <label key={t.id} className="relative cursor-pointer">
                 <input
                   type="radio"
