@@ -1,38 +1,59 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Logo from './Logo'
+import AvatarUsuario from './AvatarUsuario'
 import Boton, { BotonEnlace } from './Boton'
 import { useSesion } from '../context/SesionContexto'
 
-// Encabezado público (mapa del sitio): logo + Ingresar/Registrarse o Cerrar sesión.
-// En celular las acciones se esconden detrás del botón de menú (44 px de área táctil).
-// «Ayuda»: botón suave con ícono, para que se vea como parte del encabezado y no compita con Ingresar/Registrarse.
-function EnlaceAyuda({ activo }: { activo: boolean }) {
+const claseNav =
+  'flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold text-texto hover:bg-superficie focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2'
+
+// Enlace del encabezado: botón suave, con fondo gris cuando es la página actual.
+function EnlaceNav({
+  to,
+  activo,
+  etiqueta,
+  children,
+}: {
+  to: string
+  activo: boolean
+  etiqueta?: string
+  children: ReactNode
+}) {
   return (
     <Link
-      to="/ayuda"
+      to={to}
+      aria-label={etiqueta}
       aria-current={activo ? 'page' : undefined}
-      className={`flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold text-texto hover:bg-superficie focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2 ${activo ? 'bg-superficie' : ''}`}
+      className={`${claseNav} ${activo ? 'bg-superficie' : ''}`}
     >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="size-5 text-primario"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="12" cy="12" r="10" />
-        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-        <line x1="12" y1="17" x2="12.01" y2="17" />
-      </svg>
-      Ayuda
+      {children}
     </Link>
   )
 }
 
+function IconoAyuda() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-5 text-primario"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+      <line x1="12" y1="17" x2="12.01" y2="17" />
+    </svg>
+  )
+}
+
+// Encabezado público (mapa del sitio): logo + Ingresar/Registrarse, o la navegación de quien ya entró.
+// En celular las acciones se esconden detrás del botón de menú (44 px de área táctil).
 export default function Encabezado({ ancho = 'max-w-7xl md:px-16' }: { ancho?: string }) {
   const [abierto, setAbierto] = useState(false)
   const { pathname } = useLocation()
@@ -49,32 +70,42 @@ export default function Encabezado({ ancho = 'max-w-7xl md:px-16' }: { ancho?: s
     navigate('/ingresar', { state: { cerradaSesion: true } })
   }
 
+  const nombre = usuario?.nombres.trim().split(' ')[0] ?? ''
+  const primerNombre = nombre.charAt(0).toUpperCase() + nombre.slice(1)
+  const enSalas = pathname === '/panel' || pathname.startsWith('/sala')
+
+  const enlaces = usuario ? (
+    <>
+      <EnlaceNav to="/panel" activo={enSalas}>Mis salas</EnlaceNav>
+      <EnlaceNav to="/ayuda" activo={pathname === '/ayuda'}>
+        <IconoAyuda />
+        Ayuda
+      </EnlaceNav>
+      <EnlaceNav to="/perfil" activo={pathname === '/perfil'} etiqueta={`Mi perfil, ${primerNombre}`}>
+        <AvatarUsuario avatar={usuario.avatar} />
+        <span className="max-w-[9rem] truncate">{primerNombre}</span>
+      </EnlaceNav>
+      <Boton tipo="secundario" onClick={salir}>
+        Cerrar sesión
+      </Boton>
+    </>
+  ) : (
+    <>
+      <EnlaceNav to="/ayuda" activo={pathname === '/ayuda'}>
+        <IconoAyuda />
+        Ayuda
+      </EnlaceNav>
+      {pathname !== '/ingresar' && <BotonEnlace to="/ingresar" tipo="secundario">Ingresar</BotonEnlace>}
+      {pathname !== '/registro' && <BotonEnlace to="/registro">Registrarse</BotonEnlace>}
+    </>
+  )
+
   return (
     <header className="border-b border-superficie bg-fondo">
       <div className={`mx-auto flex w-full ${ancho} items-center justify-between px-4 py-3 md:py-4`}>
         <Logo />
-        <nav aria-label="Principal" className="hidden items-center gap-3 md:flex">
-          {usuario ? (
-            <>
-              <span className="text-sm text-texto-secundario">Hola, {usuario.nombres}</span>
-              <Link to="/panel" className="rounded font-semibold text-primario underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2">
-                Mis salas
-              </Link>
-              <Link to="/perfil" className="rounded font-semibold text-primario underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2">
-                Mi perfil
-              </Link>
-              <EnlaceAyuda activo={pathname === '/ayuda'} />
-              <Boton tipo="secundario" onClick={salir}>
-                Cerrar sesión
-              </Boton>
-            </>
-          ) : (
-            <>
-              <EnlaceAyuda activo={pathname === '/ayuda'} />
-              {pathname !== '/ingresar' && <BotonEnlace to="/ingresar" tipo="secundario">Ingresar</BotonEnlace>}
-              {pathname !== '/registro' && <BotonEnlace to="/registro">Registrarse</BotonEnlace>}
-            </>
-          )}
+        <nav aria-label="Principal" className="hidden items-center gap-2 md:flex">
+          {enlaces}
         </nav>
         <button
           type="button"
@@ -101,28 +132,8 @@ export default function Encabezado({ ancho = 'max-w-7xl md:px-16' }: { ancho?: s
         </button>
       </div>
       {abierto && (
-        <nav id="menu-movil" aria-label="Principal" className="flex flex-col gap-3 border-t border-superficie px-4 py-4 md:hidden">
-          {usuario ? (
-            <>
-              <span className="text-sm text-texto-secundario">Hola, {usuario.nombres}</span>
-              <Link to="/panel" className="rounded font-semibold text-primario underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2">
-                Mis salas
-              </Link>
-              <Link to="/perfil" className="rounded font-semibold text-primario underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2">
-                Mi perfil
-              </Link>
-              <EnlaceAyuda activo={pathname === '/ayuda'} />
-              <Boton tipo="secundario" onClick={salir}>
-                Cerrar sesión
-              </Boton>
-            </>
-          ) : (
-            <>
-              <EnlaceAyuda activo={pathname === '/ayuda'} />
-              {pathname !== '/ingresar' && <BotonEnlace to="/ingresar" tipo="secundario">Ingresar</BotonEnlace>}
-              {pathname !== '/registro' && <BotonEnlace to="/registro">Registrarse</BotonEnlace>}
-            </>
-          )}
+        <nav id="menu-movil" aria-label="Principal" className="flex flex-col gap-2 border-t border-superficie px-4 py-4 md:hidden">
+          {enlaces}
         </nav>
       )}
     </header>

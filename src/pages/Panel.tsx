@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import Boton, { BotonEnlace } from '../components/Boton'
 import BotonCopiarId from '../components/BotonCopiarId'
 import Carga from '../components/Carga'
@@ -12,7 +12,8 @@ import type { Sala } from '../services/api'
 export default function Panel() {
   const { usuario } = useSesion()
   const { state } = useLocation()
-  const primerNombre = usuario?.nombres.trim().split(' ')[0] ?? ''
+  const nombre = usuario?.nombres.trim().split(' ')[0] ?? ''
+  const primerNombre = nombre.charAt(0).toUpperCase() + nombre.slice(1)
 
   const [salas, setSalas] = useState<Sala[] | null>(null)
   const [cargando, setCargando] = useState(true)
@@ -37,82 +38,91 @@ export default function Panel() {
   }, [cargar])
 
   return (
-    <section className="mx-auto w-full max-w-2xl px-4 py-10">
-      <div className="flex flex-col gap-6 rounded-xl border border-borde bg-white p-6 sm:p-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-bold text-texto sm:text-3xl">
-              {primerNombre ? `Hola, ${primerNombre}` : 'Hola'}
-            </h1>
-            <p className="mt-2 text-sm text-texto-secundario">
-              Este es tu panel. Desde aquí vas a entrar a tus salones de estudio.
-            </p>
-          </div>
-          <BotonEnlace to="/salas/nueva" className="w-full shrink-0 whitespace-nowrap sm:w-auto">
-            + Crear sala
-          </BotonEnlace>
+    <section className="mx-auto w-full max-w-7xl px-4 py-6 md:px-16">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl font-bold text-texto sm:text-3xl">
+            {primerNombre ? `Hola, ${primerNombre}` : 'Hola'}
+          </h1>
+          <p className="mt-1 text-base text-texto-secundario">
+            Desde aquí entras a tus salones de estudio, creas uno nuevo o te unes con un ID.
+          </p>
         </div>
+        <BotonEnlace to="/salas/nueva" className="w-full shrink-0 gap-2 whitespace-nowrap sm:w-auto">
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Crear sala
+        </BotonEnlace>
+      </div>
 
-        {state?.salaEliminada && (
+      {state?.salaEliminada && (
+        <div className="mt-4">
           <Mensaje tipo="exito">Sala «{state.salaEliminada}» eliminada. Se avisó a los participantes conectados.</Mensaje>
-        )}
+        </div>
+      )}
 
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start">
         <UnirseSala />
 
-        {cargando && <Carga texto="Cargando tus salones..." className="justify-center" />}
+        <div className="flex flex-col gap-3 rounded-xl border border-borde bg-white p-4 sm:p-5">
+          <h2 className="text-lg font-semibold text-texto">Tus salones</h2>
 
-        {!cargando && error && (
-          <div className="flex flex-col gap-4">
-            <Mensaje tipo="error">{error}</Mensaje>
-            <Boton type="button" tipo="secundario" className="w-full sm:w-auto" onClick={() => void cargar()}>
-              Reintentar
-            </Boton>
-          </div>
-        )}
+          {cargando && <Carga texto="Cargando tus salones..." className="justify-center py-6" />}
 
-        {!cargando && !error && salas && salas.length === 0 && (
-          <div className="rounded-xl border border-borde bg-superficie px-6 py-10 text-center">
-            <p className="font-bold text-texto">Aún no tienes salones de estudio.</p>
-            <p className="mt-1 text-sm text-texto-secundario">
-              Crea una sala y compártele el ID a tus compañeros, o únete a una con el ID que te compartan.
-            </p>
-          </div>
-        )}
-
-        {!cargando && !error && salas && salas.length > 0 && (
-          <div className="flex flex-col gap-3">
-            <h2 className="text-xl font-semibold text-texto">Tus salones</h2>
-            <ul className="flex flex-col gap-3">
-              {salas.map((s) => (
-                <li
-                  key={s.id}
-                  className="flex flex-col gap-3 rounded-xl border border-borde p-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div>
-                    <Link
-                      to={`/sala/${s.id}`}
-                      className="font-titulo text-lg font-semibold text-primario underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2"
-                    >
-                      {s.nombre}
-                    </Link>
-                    <p className="text-sm text-texto-secundario">
-                      ID: {s.id} · {s.esCreador === false ? 'Invitado' : 'Anfitrión'}
-                    </p>
-                  </div>
-                  <BotonCopiarId
-                    id={s.id}
-                    className="w-full sm:w-auto"
-                    onCopiado={() => setAviso('ID copiado al portapapeles.')}
-                    onError={() => setAviso('')}
-                  />
-                </li>
-              ))}
-            </ul>
-            <div role="status" aria-live="polite">
-              {aviso && <Mensaje tipo="exito">{aviso}</Mensaje>}
+          {!cargando && error && (
+            <div className="flex flex-col gap-4">
+              <Mensaje tipo="error">{error}</Mensaje>
+              <Boton type="button" tipo="secundario" className="w-full sm:w-auto" onClick={() => void cargar()}>
+                Reintentar
+              </Boton>
             </div>
-          </div>
-        )}
+          )}
+
+          {!cargando && !error && salas && salas.length === 0 && (
+            <div className="rounded-xl bg-superficie-suave px-6 py-10 text-center">
+              <p className="font-bold text-texto">Aún no tienes salones de estudio.</p>
+              <p className="mt-1 text-base text-texto-secundario">
+                Crea una sala y compártele el ID a tus compañeros, o únete a una con el ID que te compartan.
+              </p>
+            </div>
+          )}
+
+          {!cargando && !error && salas && salas.length > 0 && (
+            <>
+              <ul className="flex flex-col gap-3">
+                {salas.map((s) => (
+                  <li
+                    key={s.id}
+                    className="flex flex-col gap-3 rounded-xl border border-borde p-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-titulo text-lg font-semibold text-texto">{s.nombre}</p>
+                      <p className="text-base text-texto-secundario">
+                        ID: {s.id} · {s.esCreador === false ? 'Invitado' : 'Anfitrión'}
+                      </p>
+                    </div>
+                    <div className="flex flex-col gap-2 sm:flex-row sm:shrink-0">
+                      <BotonCopiarId
+                        id={s.id}
+                        className="w-full sm:w-auto"
+                        onCopiado={() => setAviso('ID copiado al portapapeles.')}
+                        onError={() => setAviso('')}
+                      />
+                      <BotonEnlace to={`/sala/${s.id}`} className="w-full sm:w-auto" aria-label={`Entrar a la sala ${s.nombre}`}>
+                        Entrar
+                      </BotonEnlace>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div role="status" aria-live="polite">
+                {aviso && <Mensaje tipo="exito">{aviso}</Mensaje>}
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </section>
   )
