@@ -4,6 +4,7 @@ import Inicio from './pages/Inicio'
 import BaseTecnica from './pages/BaseTecnica'
 import NoEncontrada from './pages/NoEncontrada'
 import Ayuda from './pages/Ayuda'
+import Accesibilidad from './pages/Accesibilidad'
 import Registro from './pages/Registro'
 import RutaPrivada from './components/RutaPrivada'
 import Ingresar from './pages/Ingresar'
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="/ingresar" element={<Ingresar />} />
         <Route path="/registro" element={<Registro />} />
         <Route path="/ayuda" element={<Ayuda />} />
+        <Route path="/accesibilidad" element={<Accesibilidad />} />
 
         {/* Privadas (protegidas por RutaPrivada) */}
         <Route element={<RutaPrivada />}>

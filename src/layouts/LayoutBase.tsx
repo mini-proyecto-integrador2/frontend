@@ -10,6 +10,7 @@ const TITULOS: { ruta: string; titulo: string }[] = [
   { ruta: '/ingresar', titulo: 'Ingresar' },
   { ruta: '/registro', titulo: 'Registrarse' },
   { ruta: '/ayuda', titulo: 'Ayuda' },
+  { ruta: '/accesibilidad', titulo: 'Declaración de accesibilidad' },
   { ruta: '/completar-perfil', titulo: 'Completar perfil' },
   { ruta: '/panel', titulo: 'Panel' },
   { ruta: '/perfil', titulo: 'Perfil' },
