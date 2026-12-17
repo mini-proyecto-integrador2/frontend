@@ -74,7 +74,7 @@ export function VideoRecuadro({ stream, nombre, camara, microfono, local = false
         <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
           <span
             style={{ backgroundColor: colorDe(nombre) }}
-            className="font-titulo flex h-12 w-12 items-center justify-center rounded-full text-xl font-bold text-black sm:h-16 sm:w-16 sm:text-2xl lg:h-20 lg:w-20 lg:text-3xl"
+            className="font-titulo flex -mt-5 h-9 w-9 items-center justify-center rounded-full text-base font-bold text-black sm:mt-0 sm:h-16 sm:w-16 sm:text-2xl lg:h-20 lg:w-20 lg:text-3xl"
           >
             {nombre.charAt(0).toUpperCase()}
           </span>
