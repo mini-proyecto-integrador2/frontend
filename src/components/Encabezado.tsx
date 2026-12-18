@@ -4,10 +4,11 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Logo from './Logo'
 import AvatarUsuario from './AvatarUsuario'
 import Boton, { BotonEnlace } from './Boton'
+import SelectorTema from './SelectorTema'
 import { useSesion } from '../context/SesionContexto'
 
 const claseNav =
-  'flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold text-texto hover:bg-superficie focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2'
+  'flex min-h-11 items-center gap-2 rounded-lg px-3 font-semibold text-texto hover:bg-superficie focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco focus-visible:ring-offset-2'
 
 // Enlace del encabezado: botón suave, con fondo gris cuando es la página actual.
 function EnlaceNav({
@@ -38,7 +39,7 @@ function IconoAyuda() {
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="size-5 text-primario"
+      className="size-5 text-enlace"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
@@ -77,6 +78,7 @@ export default function Encabezado({ ancho = 'max-w-7xl md:px-16' }: { ancho?: s
   const enlaces = usuario ? (
     <>
       <EnlaceNav to="/panel" activo={enSalas}>Mis salas</EnlaceNav>
+      <SelectorTema />
       <EnlaceNav to="/ayuda" activo={pathname === '/ayuda'}>
         <IconoAyuda />
         Ayuda
@@ -91,6 +93,7 @@ export default function Encabezado({ ancho = 'max-w-7xl md:px-16' }: { ancho?: s
     </>
   ) : (
     <>
+      <SelectorTema />
       <EnlaceNav to="/ayuda" activo={pathname === '/ayuda'}>
         <IconoAyuda />
         Ayuda
@@ -109,7 +112,7 @@ export default function Encabezado({ ancho = 'max-w-7xl md:px-16' }: { ancho?: s
         </nav>
         <button
           type="button"
-          className="flex size-11 items-center justify-center rounded-lg border border-borde md:hidden focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2"
+          className="flex size-11 items-center justify-center rounded-lg border border-borde md:hidden focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco focus-visible:ring-offset-2"
           aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
           aria-expanded={abierto}
           aria-controls="menu-movil"

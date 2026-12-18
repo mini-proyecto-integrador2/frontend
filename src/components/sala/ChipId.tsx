@@ -31,7 +31,7 @@ export default function ChipId({ id, onCopiado, onError }: Props) {
         onClick={() => void copiar()}
         aria-label={copiado ? 'ID copiado' : 'Copiar ID de la sala'}
         title={copiado ? 'ID copiado' : 'Copiar ID'}
-        className="flex size-9 items-center justify-center rounded-lg text-primario hover:bg-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro"
+        className="flex size-9 items-center justify-center rounded-lg text-enlace hover:bg-fondo focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           {copiado ? (

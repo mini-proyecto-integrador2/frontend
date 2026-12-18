@@ -30,9 +30,9 @@ export default function Campo({
     undefined
 
   const clasesInput = [
-    'w-full rounded-lg border bg-white px-4 py-3 text-texto',
+    'w-full rounded-lg border bg-fondo px-4 py-3 text-texto',
     'placeholder:text-texto-secundario',
-    'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2',
+    'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco focus-visible:ring-offset-2',
     'disabled:cursor-not-allowed disabled:border disabled:border-borde disabled:bg-superficie disabled:text-texto-secundario',
     alternar ? 'pr-14' : '',
     error ? 'border-error' : 'border-borde',
@@ -60,7 +60,7 @@ export default function Campo({
             onClick={() => setVisible((v) => !v)}
             aria-pressed={visible}
             aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-            className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-primario hover:bg-superficie focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro"
+            className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-enlace hover:bg-superficie focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco"
           >
             <svg
               aria-hidden="true"
@@ -102,7 +102,7 @@ export default function Campo({
         <p
           id={idError}
           role="alert"
-          className="flex items-start gap-2 text-sm text-error"
+          className="flex items-start gap-2 text-sm text-error-texto"
         >
           <svg
             aria-hidden="true"

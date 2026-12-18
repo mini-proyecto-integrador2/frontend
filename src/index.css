@@ -16,9 +16,56 @@
   --color-exito: #15803d;
   --color-exito-fondo: #f0fdf4;
   --color-advertencia: #b45309;
+  --color-advertencia-fondo: #fffbeb;
+  --color-info-fondo: #eff6ff;
+
+  /* Colores para texto, íconos y foco. En claro coinciden con los de arriba; en oscuro
+     cambian a tonos claros para mantener el contraste AA sobre fondos oscuros. */
+  --color-enlace: #1d4ed8;
+  --color-enlace-hover: #1e3a8a;
+  --color-foco: #1e3a8a;
+  --color-error-texto: #b91c1c;
+  --color-exito-texto: #15803d;
+  --color-advertencia-texto: #b45309;
+  --color-acento-texto: #0f766e;
 
   --font-titulo: "Poppins", system-ui, sans-serif;
   --font-cuerpo: "Inter", system-ui, sans-serif;
+}
+
+/* Modo oscuro (Sprint 6). Se activa con data-tema="oscuro" en <html> (ver src/tema.ts).
+   Los rellenos (botones, burbujas propias) siguen con texto blanco: primario #2563eb da 5.2:1 con blanco. */
+html[data-tema='oscuro'] {
+  color-scheme: dark;
+  --color-primario: #2563eb;
+  --color-primario-oscuro: #1e40af;
+  --color-acento: #0f766e;
+  --color-texto: #f1f5f9;
+  --color-texto-secundario: #cbd5e1;
+  --color-fondo: #0f172a;
+  --color-superficie: #1e293b;
+  --color-superficie-suave: #162033;
+  --color-borde: #7c8aa0;
+  --color-error: #dc2626;
+  --color-error-fondo: #3b1219;
+  --color-exito: #16a34a;
+  --color-exito-fondo: #0f2a1c;
+  --color-advertencia: #d97706;
+  --color-advertencia-fondo: #2e2108;
+  --color-info-fondo: #172554;
+
+  --color-enlace: #93c5fd;
+  --color-enlace-hover: #bfdbfe;
+  --color-foco: #93c5fd;
+  --color-error-texto: #fca5a5;
+  --color-exito-texto: #86efac;
+  --color-advertencia-texto: #fcd34d;
+  --color-acento-texto: #5eead4;
+}
+
+/* Que el espacio entre el anillo de foco y el control tome el color del fondo en ambos temas. */
+html[data-tema='oscuro'] * {
+  --tw-ring-offset-color: var(--color-fondo);
 }
 
 @layer base {
@@ -33,3 +80,71 @@
     font-family: var(--font-titulo);
   }
 }
+
+/* Sprint 6: fondos del chat. Usan los colores del tema, así funcionan en claro y en oscuro
+   y el texto de los mensajes conserva su contraste (las burbujas tienen fondo propio). */
+.fondo-chat-liso {
+  background-color: var(--color-superficie-suave);
+}
+.fondo-chat-puntos {
+  background-color: var(--color-superficie-suave);
+  background-image: radial-gradient(color-mix(in srgb, var(--color-borde) 40%, transparent) 1.2px, transparent 1.6px);
+  background-size: 18px 18px;
+}
+.fondo-chat-cuadricula {
+  background-color: var(--color-superficie-suave);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-borde) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-borde) 18%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.fondo-chat-cuaderno {
+  background-color: var(--color-superficie-suave);
+  background-image: linear-gradient(color-mix(in srgb, var(--color-primario) 22%, transparent) 1px, transparent 1px);
+  background-size: 100% 28px;
+}
+.fondo-chat-azul,
+.fondo-chat-verde,
+.fondo-chat-rosado,
+.fondo-chat-morado,
+.fondo-chat-naranja,
+.fondo-chat-amarillo {
+  background-color: var(--fc);
+}
+.fondo-chat-azul { --fc: #eff6ff; }
+.fondo-chat-verde { --fc: #f0fdf4; }
+.fondo-chat-rosado { --fc: #fdf2f8; }
+.fondo-chat-morado { --fc: #f5f3ff; }
+.fondo-chat-naranja { --fc: #fff7ed; }
+.fondo-chat-amarillo { --fc: #fefce8; }
+/* En modo oscuro los colores suaves no se oscurecen (quedaban turbios): el fondo sigue azul noche
+   y el color entra como dos resplandores difusos en las esquinas, como en las apps de chat modernas. */
+html[data-tema='oscuro'] .fondo-chat-azul { --fv: #3b82f6; }
+html[data-tema='oscuro'] .fondo-chat-verde { --fv: #10b981; }
+html[data-tema='oscuro'] .fondo-chat-rosado { --fv: #ec4899; }
+html[data-tema='oscuro'] .fondo-chat-morado { --fv: #8b5cf6; }
+html[data-tema='oscuro'] .fondo-chat-naranja { --fv: #f97316; }
+html[data-tema='oscuro'] .fondo-chat-amarillo { --fv: #facc15; }
+html[data-tema='oscuro'] :is(.fondo-chat-azul, .fondo-chat-verde, .fondo-chat-rosado, .fondo-chat-morado, .fondo-chat-naranja, .fondo-chat-amarillo) {
+  background-color: var(--color-fondo);
+  background-image:
+    radial-gradient(ellipse 90% 70% at 100% 0%, color-mix(in srgb, var(--fv) 42%, transparent), transparent 72%),
+    radial-gradient(ellipse 80% 60% at 0% 100%, color-mix(in srgb, var(--fv) 26%, transparent), transparent 72%);
+}
+
+/* Colores intensos: siempre oscuros, también en modo claro. Dentro del chat se cambian los colores
+   de texto y de las burbujas ajenas para que todo conserve el contraste AA. */
+.fondo-chat-negro,
+.fondo-chat-gris,
+.fondo-chat-vinotinto,
+.fondo-chat-uva {
+  background-color: var(--fc);
+  --color-texto: #f8fafc;
+  --color-texto-secundario: #e2e8f0;
+  --color-superficie: color-mix(in srgb, #ffffff 14%, var(--fc));
+  --color-foco: #93c5fd;
+}
+.fondo-chat-negro { --fc: #0a0a0a; }
+.fondo-chat-gris { --fc: #374151; }
+.fondo-chat-vinotinto { --fc: #4c0519; }
+.fondo-chat-uva { --fc: #3b0764; }

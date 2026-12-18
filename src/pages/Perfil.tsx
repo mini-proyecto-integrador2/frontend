@@ -136,7 +136,7 @@ export default function Perfil() {
   if (errorCarga) {
     return (
       <section className="mx-auto w-full max-w-lg px-4 py-10">
-        <div className="flex flex-col gap-4 rounded-xl border border-borde bg-white p-6 sm:p-8">
+        <div className="flex flex-col gap-4 rounded-xl border border-borde bg-fondo p-6 sm:p-8">
           <Mensaje tipo="error">{errorCarga}</Mensaje>
           <Boton type="button" onClick={() => void cargar()}>
             Reintentar
@@ -151,7 +151,7 @@ export default function Perfil() {
 
   return (
     <section className="mx-auto w-full max-w-3xl px-4 py-2">
-      <div className="rounded-xl border border-borde bg-white p-6">
+      <div className="rounded-xl border border-borde bg-fondo p-6">
         <div className="flex items-center gap-1">
           <h1 className="text-2xl font-bold text-texto sm:text-3xl">Mi perfil</h1>
           <AyudaCampos />
@@ -237,7 +237,7 @@ export default function Perfil() {
       {/* Zona de peligro: el rojo se usa solo para acciones destructivas */}
       <div className="mt-2 flex flex-col gap-3 rounded-xl border border-error bg-error-fondo px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-bold text-error">Eliminar cuenta</h2>
+          <h2 className="text-lg font-bold text-error-texto">Eliminar cuenta</h2>
           <p className="text-base text-texto">
             Se borran tu perfil y tu usuario. No se puede deshacer.
           </p>

@@ -39,7 +39,7 @@ export default function EditarSala({ sala, onGuardada, onCancelar }: Props) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-lg rounded-xl border border-borde bg-white p-6 sm:p-8">
+    <div className="mx-auto w-full max-w-lg rounded-xl border border-borde bg-fondo p-6 sm:p-8">
       <form onSubmit={(e) => void guardar(e)} noValidate className="flex flex-col gap-5">
         {errorGeneral && <Mensaje tipo="error">{errorGeneral}</Mensaje>}
         <div>

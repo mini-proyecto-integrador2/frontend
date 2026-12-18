@@ -8,7 +8,18 @@ type Props = {
   microfono: boolean
   local?: boolean
   presentando?: boolean // este recuadro muestra una pantalla compartida
+  llenar?: boolean // ocupa todo el alto de su celda (cuadrícula a pantalla completa) en vez de 16:9
+  fijado?: boolean // Sprint 6: esta persona está fijada (se ve en grande)
+  onFijar?: () => void // si viene, se muestra el botón de fijar / dejar de fijar
+  compacto?: boolean // recuadros pequeños (mini ventana): botones más chicos
 }
+
+const IconoFijar = ({ activo }: { activo: boolean }) => (
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill={activo ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 17v5" />
+    <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+  </svg>
+)
 
 // Colores de los avatares A–D de la guía visual; el color se elige según el nombre para que sea estable.
 const COLORES_AVATAR = ['#BFDBFE', '#FDE68A', '#BBF7D0', '#FBCFE8']
@@ -54,7 +65,7 @@ function IconoApagado({ tipo }: { tipo: 'microfono' | 'camara' }) {
 }
 
 // US-09: un recuadro de la cuadrícula. Muestra el video, o el avatar con la inicial si no hay cámara.
-export function VideoRecuadro({ stream, nombre, camara, microfono, local = false, presentando = false }: Props) {
+export function VideoRecuadro({ stream, nombre, camara, microfono, local = false, presentando = false, llenar = false, fijado = false, onFijar, compacto = false }: Props) {
   const ref = useRef<HTMLVideoElement>(null)
   const [silenciado, setSilenciado] = useState(false)
 
@@ -64,12 +75,13 @@ export function VideoRecuadro({ stream, nombre, camara, microfono, local = false
 
   const verVideo = camara && stream !== null
   const nombreVisible = local ? 'Tú' : nombre
-  const etiqueta = `${presentando ? `Pantalla de ${nombreVisible}. ` : ''}${nombreVisible}: micrófono ${microfono ? 'encendido' : 'apagado'}, cámara ${camara ? 'encendida' : 'apagada'}`
+  const boton = compacto ? 'h-8 w-8' : 'h-10 w-10'
+  const etiqueta = `${fijado ? 'Fijado. ' : ''}${presentando ? `Pantalla de ${nombreVisible}. ` : ''}${nombreVisible}: micrófono ${microfono ? 'encendido' : 'apagado'}, cámara ${camara ? 'encendida' : 'apagada'}`
 
   return (
-    <figure aria-label={etiqueta} className="relative aspect-video w-full overflow-hidden rounded-xl border border-borde bg-superficie">
+    <figure aria-label={etiqueta} className={`relative w-full overflow-hidden rounded-xl border border-borde bg-superficie ${llenar ? 'h-full min-h-0' : 'aspect-video'}`}>
       {/* El video propio va siempre silenciado para evitar el eco. Sin cámara se oculta con invisible (no hidden) para no cortar el audio. */}
-      <video ref={ref} autoPlay playsInline muted={local || silenciado} className={`h-full w-full ${presentando ? 'bg-black object-contain' : 'object-cover'} ${verVideo ? '' : 'invisible'}`} />
+      <video ref={ref} autoPlay playsInline muted={local || silenciado} className={`h-full w-full ${presentando ? 'bg-black object-contain' : fijado ? 'bg-black object-contain' : 'object-cover'} ${verVideo ? '' : 'invisible'}`} />
       {!verVideo && (
         <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
           <span
@@ -81,20 +93,37 @@ export function VideoRecuadro({ stream, nombre, camara, microfono, local = false
         </div>
       )}
       {/* Silenciar el audio de otra persona (solo para uno mismo). Se alcanza con teclado y anuncia su estado. */}
-      {!local && (
-        <button
-          type="button"
-          title={silenciado ? `Activar audio de ${nombre}` : `Silenciar a ${nombre}`}
-          aria-label={silenciado ? `Activar audio de ${nombre}` : `Silenciar a ${nombre}`}
-          onClick={() => setSilenciado((s) => !s)}
-          className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-md bg-black/70 text-white hover:bg-black focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white"
-        >
-          {silenciado ? <IconoParlanteApagado /> : <IconoParlante />}
-        </button>
-      )}
-      {presentando && (
-        <span aria-hidden="true" className="absolute left-2 top-2 rounded-md bg-primario px-2 py-1 text-xs font-semibold text-white">
-          Presentando
+      <div className="absolute right-2 top-2 flex gap-1.5">
+        {/* Sprint 6: fijar a esta persona para verla en grande (solo cambia lo que veo yo). */}
+        {onFijar && (
+          <button
+            type="button"
+            title={fijado ? `Dejar de fijar a ${nombreVisible}` : `Fijar a ${nombreVisible}`}
+            aria-label={fijado ? `Dejar de fijar a ${nombreVisible}` : `Fijar a ${nombreVisible}`}
+            aria-pressed={fijado}
+            onClick={onFijar}
+            className={`flex ${boton} items-center justify-center rounded-md text-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white ${fijado ? 'bg-primario hover:bg-primario-oscuro' : 'bg-black/70 hover:bg-black'}`}
+          >
+            <IconoFijar activo={fijado} />
+          </button>
+        )}
+        {/* Silenciar el audio de otra persona (solo para uno mismo). Se alcanza con teclado y anuncia su estado. */}
+        {!local && (
+          <button
+            type="button"
+            title={silenciado ? `Activar audio de ${nombre}` : `Silenciar a ${nombre}`}
+            aria-label={silenciado ? `Activar audio de ${nombre}` : `Silenciar a ${nombre}`}
+            onClick={() => setSilenciado((s) => !s)}
+            className={`flex ${boton} items-center justify-center rounded-md bg-black/70 text-white hover:bg-black focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white`}
+          >
+            {silenciado ? <IconoParlanteApagado /> : <IconoParlante />}
+          </button>
+        )}
+      </div>
+      {(presentando || fijado) && (
+        <span aria-hidden="true" className="absolute left-2 top-2 flex gap-1">
+          {presentando && <span className="rounded-md bg-primario px-2 py-1 text-xs font-semibold text-white">Presentando</span>}
+          {fijado && <span className="rounded-md bg-black/70 px-2 py-1 text-xs font-semibold text-white">Fijado</span>}
         </span>
       )}
       {/* La información ya está en el aria-label de la figura, por eso el pie se oculta a los lectores de pantalla. */}

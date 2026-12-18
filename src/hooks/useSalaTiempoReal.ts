@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Socket } from 'socket.io-client'
 import { crearConexion, emitir, TEXTO_MAXIMO } from '../services/tiempoReal'
-import type { Autor, MensajeChat, RespuestaAck, Sala } from '../services/tiempoReal'
+import type { Presente, MensajeChat, RespuestaAck, Sala } from '../services/tiempoReal'
 
 export type EstadoConexion = 'conectando' | 'conectado' | 'reconectando' | 'error'
 
@@ -20,7 +20,7 @@ export function useSalaTiempoReal(salaId: string | null, opciones: Opciones = {}
   const [estado, setEstado] = useState<EstadoConexion>('conectando')
   const [errorConexion, setErrorConexion] = useState('')
   const [mensajes, setMensajes] = useState<MensajeChat[]>([])
-  const [participantes, setParticipantes] = useState<Autor[]>([])
+  const [participantes, setParticipantes] = useState<Presente[]>([])
 
   // Agrega mensajes sin repetir (el servidor también le devuelve su mensaje a quien lo envió).
   const agregarMensajes = useCallback((nuevos: MensajeChat[], alInicio = false) => {
@@ -34,12 +34,17 @@ export function useSalaTiempoReal(salaId: string | null, opciones: Opciones = {}
   }, [])
 
   useEffect(() => {
+    // Sprint 6: el hook ahora vive arriba de las rutas; al cambiar de sala se empieza en limpio.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMensajes([])
+    setParticipantes([])
+    setEstado('conectando')
+    setErrorConexion('')
     if (!salaId) return
     let socket: Socket
     try {
       socket = crearConexion()
     } catch (e) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setEstado('error')
       setErrorConexion(e instanceof Error ? e.message : 'No se pudo conectar al chat.')
       return
@@ -51,7 +56,7 @@ export function useSalaTiempoReal(salaId: string | null, opciones: Opciones = {}
       if (r.ok) {
         setEstado('conectado')
         setErrorConexion('')
-        setParticipantes((r.participantes as Autor[]) ?? [])
+        setParticipantes((r.participantes as Presente[]) ?? [])
       } else {
         setEstado('error')
         setErrorConexion(r.error?.message ?? 'No pudimos entrar al chat de la sala.')
@@ -73,7 +78,7 @@ export function useSalaTiempoReal(salaId: string | null, opciones: Opciones = {}
       }
     })
     socket.on('chat:mensaje', (m: MensajeChat) => agregarMensajes([m]))
-    socket.on('sala:presencia', (p: { participantes: Autor[] }) => setParticipantes(p.participantes ?? []))
+    socket.on('sala:presencia', (p: { participantes: Presente[] }) => setParticipantes(p.participantes ?? []))
     socket.on('sala:actualizada', (p: { sala: Sala }) => opcionesRef.current.onSalaActualizada?.(p.sala))
     socket.on('sala:eliminada', () => opcionesRef.current.onSalaEliminada?.())
 

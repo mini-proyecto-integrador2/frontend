@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
 const enlace =
-  'font-semibold text-primario underline rounded hover:text-primario-oscuro focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2'
+  'font-semibold text-enlace underline rounded hover:text-enlace-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco focus-visible:ring-offset-2'
 
 export default function Pie({ ancho = 'max-w-7xl md:px-16' }: { ancho?: string }) {
   return (

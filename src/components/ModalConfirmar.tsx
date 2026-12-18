@@ -76,7 +76,7 @@ export default function ModalConfirmar({
         aria-modal="true"
         aria-labelledby={idTitulo}
         aria-describedby={idDescripcion}
-        className="w-full max-w-md rounded-xl border border-borde bg-white p-6 shadow-xl"
+        className="w-full max-w-md rounded-xl border border-borde bg-fondo p-6 shadow-xl"
       >
         <h2 id={idTitulo} className="text-xl font-bold text-texto">
           {titulo}

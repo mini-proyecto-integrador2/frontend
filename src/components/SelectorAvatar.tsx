@@ -55,7 +55,7 @@ export default function SelectorAvatar({
                 />
                 <span
                   style={{ backgroundColor: e.color }}
-                  className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-2 border-transparent peer-checked:border-primario peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primario-oscuro"
+                  className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-2 border-transparent peer-checked:border-primario peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foco"
                 >
                   <DibujoAvatar id={componer(e.id, tono.id)} />
                   <span className="sr-only">{e.nombre}</span>
@@ -81,7 +81,7 @@ export default function SelectorAvatar({
                 />
                 <span
                   style={{ backgroundColor: t.color }}
-                  className="flex h-8 w-8 rounded-full border-2 border-texto/40 peer-checked:border-primario peer-checked:ring-2 peer-checked:ring-primario peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primario-oscuro"
+                  className="flex h-8 w-8 rounded-full border-2 border-texto/40 peer-checked:border-primario peer-checked:ring-2 peer-checked:ring-primario peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-foco"
                 >
                   <span className="sr-only">{t.nombre}</span>
                 </span>

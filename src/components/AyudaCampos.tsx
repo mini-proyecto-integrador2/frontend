@@ -23,7 +23,7 @@ export default function AyudaCampos({ texto = 'Los campos marcados con * son obl
         onKeyDown={(e) => {
           if (e.key === 'Escape') setAbierto(false)
         }}
-        className="flex size-11 items-center justify-center rounded-full text-primario hover:bg-superficie focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro"
+        className="flex size-11 items-center justify-center rounded-full text-enlace hover:bg-superficie focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10" />

@@ -147,7 +147,7 @@ export default function Registro() {
 
   return (
     <section className="mx-auto w-full max-w-3xl px-4 py-2">
-      <div className="rounded-xl border border-borde bg-white px-6 py-5">
+      <div className="rounded-xl border border-borde bg-fondo px-6 py-5">
         <div className="flex items-center gap-1">
           <h1 className="text-2xl font-bold text-texto sm:text-3xl">Crea tu cuenta</h1>
           <AyudaCampos />
@@ -220,7 +220,7 @@ export default function Registro() {
             {correoYaRegistrado && (
               <p className="text-center text-base text-texto-secundario">
                 ¿Es tu cuenta?{' '}
-                <Link to="/ingresar" className="text-primario underline">
+                <Link to="/ingresar" className="text-enlace underline">
                   Ir a iniciar sesión
                 </Link>
               </p>
@@ -272,7 +272,7 @@ export default function Registro() {
 
         <p className="mt-4 text-center text-base text-texto-secundario">
           ¿Ya tienes cuenta?{' '}
-          <Link to="/ingresar" className="text-primario underline">
+          <Link to="/ingresar" className="text-enlace underline">
             Ingresar
           </Link>
         </p>

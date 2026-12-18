@@ -6,6 +6,7 @@ import Carga from '../components/Carga'
 import Mensaje from '../components/Mensaje'
 import UnirseSala from '../components/UnirseSala'
 import { useSesion } from '../context/SesionContexto'
+import { useLlamada } from '../context/LlamadaContexto'
 import { listarMisSalas } from '../services/api'
 import type { Sala } from '../services/api'
 
@@ -15,6 +16,8 @@ export default function Panel() {
   const nombre = usuario?.nombres.trim().split(' ')[0] ?? ''
   const primerNombre = nombre.charAt(0).toUpperCase() + nombre.slice(1)
 
+  const { salaActiva, video } = useLlamada()
+  const salaEnLlamada = video.estado === 'en-llamada' ? (salaActiva?.id ?? null) : null // Sprint 6: «En llamada ahora»
   const [salas, setSalas] = useState<Sala[] | null>(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -66,7 +69,7 @@ export default function Panel() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start">
         <UnirseSala />
 
-        <div className="flex flex-col gap-3 rounded-xl border border-borde bg-white p-4 sm:p-5">
+        <div className="flex flex-col gap-3 rounded-xl border border-borde bg-fondo p-4 sm:p-5">
           <h2 className="text-lg font-semibold text-texto">Tus salones</h2>
 
           {cargando && <Carga texto="Cargando tus salones..." className="justify-center py-6" />}
@@ -95,10 +98,18 @@ export default function Panel() {
                 {salas.map((s) => (
                   <li
                     key={s.id}
-                    className="flex flex-col gap-3 rounded-xl border border-borde p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className={`flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between ${salaEnLlamada === s.id ? 'border-2 border-exito' : 'border-borde'}`}
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-titulo text-lg font-semibold text-texto">{s.nombre}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="truncate font-titulo text-lg font-semibold text-texto">{s.nombre}</p>
+                        {salaEnLlamada === s.id && (
+                          <span className="flex items-center gap-1.5 rounded-full bg-exito-fondo px-2.5 py-0.5 text-sm font-semibold text-exito-texto">
+                            <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-exito" />
+                            En llamada ahora
+                          </span>
+                        )}
+                      </div>
                       <p className="text-base text-texto-secundario">
                         ID: {s.id} · {s.esCreador === false ? 'Invitado' : 'Anfitrión'}
                       </p>
@@ -110,8 +121,12 @@ export default function Panel() {
                         onCopiado={() => setAviso('ID copiado al portapapeles.')}
                         onError={() => setAviso('')}
                       />
-                      <BotonEnlace to={`/sala/${s.id}`} className="w-full sm:w-auto" aria-label={`Entrar a la sala ${s.nombre}`}>
-                        Entrar
+                      <BotonEnlace
+                        to={`/sala/${s.id}`}
+                        className="w-full sm:w-auto"
+                        aria-label={salaEnLlamada === s.id ? `Volver a la llamada de la sala ${s.nombre}` : `Entrar a la sala ${s.nombre}`}
+                      >
+                        {salaEnLlamada === s.id ? 'Volver a la llamada' : 'Entrar'}
                       </BotonEnlace>
                     </div>
                   </li>
