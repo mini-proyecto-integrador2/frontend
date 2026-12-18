@@ -6,15 +6,6 @@ const CORREO = 'luis.yair.valencia@correounivalle.edu.co'
 const enlace =
   'font-semibold text-primario underline rounded hover:text-primario-oscuro focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2'
 
-// Marca visible (con texto, no solo color) para lo que todavía no se ha comprobado con pruebas reales.
-function Pendiente() {
-  return (
-    <span className="ml-1 whitespace-nowrap rounded-full border border-advertencia bg-[#FFFBEB] px-2 py-0.5 text-sm font-semibold text-texto">
-      Pendiente de verificar
-    </span>
-  )
-}
-
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="mt-6">
@@ -31,7 +22,7 @@ export default function Accesibilidad() {
       <div className="rounded-xl border border-borde bg-white p-6">
         <h1 className="text-2xl font-bold text-texto sm:text-3xl">Declaración de accesibilidad</h1>
         <p className="mt-2 text-base text-texto-secundario">
-          Última actualización: 17 de diciembre de 2026.
+          Última actualización: 18 de diciembre de 2026.
         </p>
 
         <Seccion titulo="Nuestro compromiso">
@@ -44,9 +35,9 @@ export default function Accesibilidad() {
 
         <Seccion titulo="Estado de conformidad">
           <p>
-            Estado actual: <strong>conformidad parcial</strong> con WCAG 2.2 AA. Estamos terminando las pruebas finales y
-            publicaremos aquí el resultado cuando estén listas.
-            <Pendiente />
+            Estado actual: <strong>conformidad parcial</strong> con WCAG 2.2 AA. Probamos las tareas principales con teclado y
+            con lector de pantalla, y revisamos las pantallas principales con Lighthouse. Algunos criterios todavía no los
+            hemos verificado; están en la sección de limitaciones.
           </p>
         </Seccion>
 
@@ -64,9 +55,10 @@ export default function Accesibilidad() {
 
         <Seccion titulo="Cómo lo comprobamos">
           <ul className="list-disc space-y-1 pl-5">
-            <li>Pruebas con teclado de las tareas principales: registrarse, ingresar, crear una sala, unirse y usar la videollamada.<Pendiente /></li>
-            <li>Pruebas con lector de pantalla (NVDA en Windows y VoiceOver).<Pendiente /></li>
-            <li>Revisión automática con Lighthouse en Inicio, Ingresar, Registro, Panel y Sala.<Pendiente /></li>
+            <li>Pruebas con teclado, el 18 de diciembre de 2026: ingresar, crear una sala, escribir en el chat, silenciar el micrófono, apagar la cámara, compartir pantalla y salir, sin usar el ratón. El foco se vio en todo el recorrido.</li>
+            <li>Pruebas con lector de pantalla NVDA en Windows (en español), el 18 de diciembre de 2026, con las mismas tareas. VoiceOver no se probó.</li>
+            <li>Revisión automática con Lighthouse (accesibilidad, escritorio) el 18 de diciembre de 2026: Inicio 100, Ingresar 100, Registro 100, Panel 100 y Sala 100.</li>
+            <li>Pruebas manuales de ampliación: texto al 200 % y página al 400 % sin que se corte el contenido en las pantallas revisadas.</li>
           </ul>
         </Seccion>
 
@@ -74,7 +66,10 @@ export default function Accesibilidad() {
           <ul className="list-disc space-y-1 pl-5">
             <li>En celulares y en pantallas de poca altura, la sala puede necesitar desplazarse hacia abajo para ver el chat.</li>
             <li>Las videollamadas dependen del navegador y de los permisos de cámara y micrófono. No ofrecemos subtítulos automáticos.</li>
-            <li>Podemos encontrar más limitaciones al terminar las pruebas; las agregaremos aquí.<Pendiente /></li>
+            <li>No hemos verificado con pruebas propias el contraste de los elementos que no son texto (bordes de campos e íconos) ni el tamaño mínimo de los objetivos táctiles.</li>
+            <li>La ampliación al 400 % se probó en una ventana de 1920 px de ancho, no en 320 px, y no en todas las pantallas.</li>
+            <li>No se probó con VoiceOver ni con otros lectores de pantalla distintos de NVDA.</li>
+            <li>Si encontramos más limitaciones, las agregaremos aquí.</li>
           </ul>
         </Seccion>
 
