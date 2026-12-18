@@ -276,7 +276,7 @@ export default function Ingresar() {
 
         <p className="mt-4 text-center text-base text-texto-secundario">
           ¿No tienes cuenta?{' '}
-          <Link to="/registro" className="text-primario hover:underline">
+          <Link to="/registro" className="text-primario underline">
             Regístrate
           </Link>
         </p>

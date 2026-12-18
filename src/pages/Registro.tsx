@@ -272,7 +272,7 @@ export default function Registro() {
 
         <p className="mt-4 text-center text-base text-texto-secundario">
           ¿Ya tienes cuenta?{' '}
-          <Link to="/ingresar" className="text-primario hover:underline">
+          <Link to="/ingresar" className="text-primario underline">
             Ingresar
           </Link>
         </p>
