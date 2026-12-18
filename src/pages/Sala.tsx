@@ -566,6 +566,7 @@ export default function Sala() {
                     aria-label={pantallaCompleta ? 'Salir de pantalla completa' : 'Ver la videollamada en pantalla completa'}
                     title={pantallaCompleta ? 'Salir de pantalla completa (Esc)' : 'Ver la videollamada en pantalla completa'}
                     onClick={alternarPantallaCompleta}
+                    className="[&>span]:hidden"
                   />
                 )}
                 <ControlLlamada
