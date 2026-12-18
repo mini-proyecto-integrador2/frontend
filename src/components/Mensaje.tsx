@@ -1,9 +1,9 @@
 type Props = { tipo: 'error' | 'exito' | 'aviso'; children: React.ReactNode }
 
 const estilos = {
-  error: { caja: 'border-error bg-error-fondo', icono: 'stroke-error' },
-  exito: { caja: 'border-exito bg-exito-fondo', icono: 'stroke-exito' },
-  aviso: { caja: 'border-advertencia bg-[#FFFBEB]', icono: 'stroke-advertencia' },
+  error: { caja: 'border-error bg-error-fondo', icono: 'stroke-error-texto' },
+  exito: { caja: 'border-exito bg-exito-fondo', icono: 'stroke-exito-texto' },
+  aviso: { caja: 'border-advertencia bg-advertencia-fondo', icono: 'stroke-advertencia-texto' },
 }
 
 // Componente "Mensaje" de la guía visual: ícono + color + texto (no depende solo del color).

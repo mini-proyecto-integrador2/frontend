@@ -98,3 +98,36 @@ export const IconoParlanteApagado = () => (
     <line x1="16" x2="22" y1="9" y2="15" />
   </Icono>
 )
+
+export const IconoChat = () => (
+  <Icono>
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+  </Icono>
+)
+
+export const IconoPersonas = () => (
+  <Icono>
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+  </Icono>
+)
+
+export const IconoAmpliar = () => (
+  <Icono>
+    <path d="M15 3h6v6" />
+    <path d="M9 21H3v-6" />
+    <path d="M21 3l-7 7" />
+    <path d="M3 21l7-7" />
+  </Icono>
+)
+
+export const IconoReducir = () => (
+  <Icono>
+    <path d="M4 14h6v6" />
+    <path d="M20 10h-6V4" />
+    <path d="M14 10l7-7" />
+    <path d="M3 21l7-7" />
+  </Icono>
+)

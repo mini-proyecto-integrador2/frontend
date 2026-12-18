@@ -9,6 +9,9 @@ const URL_TIEMPO_REAL = (import.meta.env.VITE_REALTIME_URL ?? '').replace(/\/$/,
 
 export type Autor = { uid: string; username: string }
 
+// Persona conectada al salón (sala:presencia). enLlamada llega desde el servidor de tiempo real (Sprint 6).
+export type Presente = Autor & { enLlamada?: boolean }
+
 export type MensajeChat = {
   id: string
   salaId: string

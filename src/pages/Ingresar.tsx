@@ -147,7 +147,7 @@ export default function Ingresar() {
 
   return (
     <section className="mx-auto w-full max-w-lg px-4 py-4">
-      <div className="rounded-xl border border-borde bg-white p-6">
+      <div className="rounded-xl border border-borde bg-fondo p-6">
         {recuperando ? (
           <>
         <div className="flex items-center gap-1">
@@ -244,7 +244,7 @@ export default function Ingresar() {
           <button
             type="button"
             onClick={() => cambiarModo(true)}
-            className="-mt-2 w-fit rounded font-semibold text-primario underline hover:text-primario-oscuro focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2"
+            className="-mt-2 w-fit rounded font-semibold text-enlace underline hover:text-enlace-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco focus-visible:ring-offset-2"
           >
             ¿Olvidaste tu contraseña?
           </button>
@@ -276,7 +276,7 @@ export default function Ingresar() {
 
         <p className="mt-4 text-center text-base text-texto-secundario">
           ¿No tienes cuenta?{' '}
-          <Link to="/registro" className="text-primario underline">
+          <Link to="/registro" className="text-enlace underline">
             Regístrate
           </Link>
         </p>

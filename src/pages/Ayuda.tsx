@@ -5,7 +5,7 @@ import { Link, useLocation } from 'react-router-dom'
 type Tema = { id?: string; titulo: string; contenido: ReactNode }
 
 const enlace =
-  'font-semibold text-primario underline rounded hover:text-primario-oscuro focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2'
+  'font-semibold text-enlace underline rounded hover:text-enlace-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco focus-visible:ring-offset-2'
 
 const TEMAS: Tema[] = [
   {
@@ -91,7 +91,7 @@ export default function Ayuda() {
 
   return (
     <section className="mx-auto w-full max-w-3xl px-4 py-4">
-      <div className="rounded-xl border border-borde bg-white p-6">
+      <div className="rounded-xl border border-borde bg-fondo p-6">
         <h1 className="text-2xl font-bold text-texto sm:text-3xl">Ayuda</h1>
         <p className="mt-2 text-base text-texto-secundario">
           Elige un tema para ver los pasos.
@@ -105,12 +105,12 @@ export default function Ayuda() {
               ref={t.id === 'accesibilidad' ? acc : undefined}
               className="group rounded-lg border border-borde bg-superficie-suave"
             >
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-2 text-base font-semibold text-texto focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-2 text-base font-semibold text-texto focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco [&::-webkit-details-marker]:hidden">
                 {t.titulo}
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
-                  className="size-5 shrink-0 text-primario transition-transform group-open:rotate-180"
+                  className="size-5 shrink-0 text-enlace transition-transform group-open:rotate-180"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2.5"

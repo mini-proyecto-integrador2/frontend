@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react'
 import { Outlet, matchPath, useLocation } from 'react-router-dom'
 import Encabezado from '../components/Encabezado'
 import Pie from '../components/Pie'
+import MiniLlamada from '../components/sala/MiniLlamada'
 
 // Título de cada pantalla: WCAG 2.4.2. Cada ruta del mapa del sitio tiene el suyo.
 const TITULOS: { ruta: string; titulo: string }[] = [
@@ -40,7 +41,9 @@ export default function LayoutBase() {
   }
 
   // El Inicio usa todo el ancho de la pantalla; el resto de pantallas conserva el ancho de lectura.
-  const ancho = pathname === '/' ? 'max-w-[1800px] md:px-10' : undefined
+  // La sala usa todo el ancho y el alto, como Meet o Zoom: sin pie de página y sin márgenes grandes.
+  const esSala = matchPath({ path: '/sala/:id', end: true }, pathname) !== null
+  const ancho = pathname === '/' ? 'max-w-[1800px] md:px-10' : esSala ? 'max-w-none md:px-6' : undefined
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -53,7 +56,7 @@ export default function LayoutBase() {
       </a>
       <Encabezado ancho={ancho} />
       <main id="contenido" ref={contenido} tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">
-        {pathname === '/' ? (
+        {pathname === '/' || esSala ? (
           <Outlet />
         ) : (
           <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col">
@@ -61,7 +64,8 @@ export default function LayoutBase() {
           </div>
         )}
       </main>
-      <Pie ancho={ancho} />
+      {!esSala && <Pie ancho={ancho} />}
+      <MiniLlamada />
     </div>
   )
 }

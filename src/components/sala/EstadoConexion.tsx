@@ -1,10 +1,10 @@
 import type { EstadoConexion as Estado } from '../../hooks/useSalaTiempoReal'
 
 const estilos: Record<Estado, [string, string]> = {
-  conectado: ['bg-exito-fondo text-exito', 'Conectado'],
+  conectado: ['bg-exito-fondo text-exito-texto', 'Conectado'],
   conectando: ['bg-superficie text-texto-secundario', 'Conectando al chat…'],
-  reconectando: ['bg-[#FFFBEB] text-advertencia', 'Reconectando…'],
-  error: ['bg-error-fondo text-error', 'Sin conexión'],
+  reconectando: ['bg-advertencia-fondo text-advertencia-texto', 'Reconectando…'],
+  error: ['bg-error-fondo text-error-texto', 'Sin conexión'],
 }
 
 // Indicador del estado de la conexión en tiempo real: punto + texto (no depende solo del color).

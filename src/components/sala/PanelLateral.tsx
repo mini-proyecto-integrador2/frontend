@@ -6,16 +6,23 @@ type Props = {
   participantes: ReactNode
   totalParticipantes: number
   totalMensajes: number // para avisar «mensajes nuevos» cuando se está en la otra pestaña
+  activa?: Pestana // opcional: la sala decide qué pestaña se ve (botones Chat / Personas de la llamada)
+  onCambiar?: (p: Pestana) => void
 }
 
-type Pestana = 'chat' | 'participantes'
+export type Pestana = 'chat' | 'participantes'
 
 const clasePestana =
-  'flex min-h-11 items-center gap-2 border-b-[3px] px-4 font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-primario-oscuro'
+  'flex min-h-11 items-center gap-2 border-b-[3px] px-4 font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-foco'
 
 // Panel lateral con dos pestañas (Chat y Participantes). Se mueve con flechas, Inicio y Fin (patrón de pestañas WAI-ARIA).
-export default function PanelLateral({ chat, participantes, totalParticipantes, totalMensajes }: Props) {
-  const [activa, setActiva] = useState<Pestana>('chat')
+export default function PanelLateral({ chat, participantes, totalParticipantes, totalMensajes, activa: activaExterna, onCambiar }: Props) {
+  const [activaInterna, setActivaInterna] = useState<Pestana>('chat')
+  const activa = activaExterna ?? activaInterna
+  const setActiva = (p: Pestana) => {
+    setActivaInterna(p)
+    onCambiar?.(p)
+  }
   const [vistos, setVistos] = useState(0)
   const base = useId()
   const refs = useRef<Record<Pestana, HTMLButtonElement | null>>({ chat: null, participantes: null })
@@ -52,7 +59,7 @@ export default function PanelLateral({ chat, participantes, totalParticipantes, 
           aria-controls={idPanel('chat')}
           tabIndex={activa === 'chat' ? 0 : -1}
           onClick={() => setActiva('chat')}
-          className={`${clasePestana} ${activa === 'chat' ? 'border-primario text-primario' : 'border-transparent text-texto-secundario hover:text-texto'}`}
+          className={`${clasePestana} ${activa === 'chat' ? 'border-primario text-enlace' : 'border-transparent text-texto-secundario hover:text-texto'}`}
         >
           Chat
           {hayNuevos && (
@@ -70,7 +77,7 @@ export default function PanelLateral({ chat, participantes, totalParticipantes, 
           aria-controls={idPanel('participantes')}
           tabIndex={activa === 'participantes' ? 0 : -1}
           onClick={() => setActiva('participantes')}
-          className={`${clasePestana} ${activa === 'participantes' ? 'border-primario text-primario' : 'border-transparent text-texto-secundario hover:text-texto'}`}
+          className={`${clasePestana} ${activa === 'participantes' ? 'border-primario text-enlace' : 'border-transparent text-texto-secundario hover:text-texto'}`}
         >
           Participantes
           <span className="rounded-full bg-superficie px-2 py-0.5 text-sm font-semibold text-texto">{totalParticipantes}</span>

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import Boton from '../Boton'
+import SelectorFondoChat, { useFondoChat } from './SelectorFondoChat'
 import { TEXTO_MAXIMO } from '../../services/tiempoReal'
 import type { MensajeChat, RespuestaAck } from '../../services/tiempoReal'
 import type { EstadoConexion } from '../../hooks/useSalaTiempoReal'
@@ -20,6 +21,7 @@ const hora = (iso: string) => new Date(iso).toLocaleTimeString('es-CO', { hour: 
 // US-10: zona de chat. Los mensajes propios van a la derecha en azul; los de los demás, a la izquierda.
 export default function Chat({ mensajes, miUid, estado, onEnviar, encabezadoLista, cargando = false, incrustado = false }: Props) {
   const [texto, setTexto] = useState('')
+  const [fondo, setFondo] = useFondoChat()
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
   const listaRef = useRef<HTMLDivElement>(null)
@@ -56,7 +58,7 @@ export default function Chat({ mensajes, miUid, estado, onEnviar, encabezadoList
       className={
         incrustado
           ? 'flex min-h-0 min-w-0 flex-1 flex-col gap-3 p-3'
-          : 'flex min-w-0 flex-col gap-4 rounded-xl border border-borde bg-white p-4 sm:p-5'
+          : 'flex min-w-0 flex-col gap-4 rounded-xl border border-borde bg-fondo p-4 sm:p-5'
       }
     >
       <h2 id="titulo-chat" className={incrustado ? 'sr-only' : 'text-lg font-semibold text-texto'}>Chat</h2>
@@ -67,7 +69,7 @@ export default function Chat({ mensajes, miUid, estado, onEnviar, encabezadoList
         aria-live="polite"
         aria-label="Mensajes de la sala"
         tabIndex={0}
-        className={`flex flex-col gap-3 overflow-y-auto rounded-lg bg-[#FAFAFB] p-3 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro ${incrustado ? 'min-h-0 flex-1' : 'max-h-[28rem] min-h-[18rem] sm:p-4'}`}
+        className={`flex flex-col gap-3 overflow-y-auto rounded-lg fondo-chat-${fondo} p-3 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco ${incrustado ? 'min-h-0 flex-1' : 'max-h-[28rem] min-h-[18rem] sm:p-4'}`}
       >
         {encabezadoLista}
         {!cargando && mensajes.length === 0 && (
@@ -94,6 +96,7 @@ export default function Chat({ mensajes, miUid, estado, onEnviar, encabezadoList
       <form onSubmit={(e) => void enviar(e)} noValidate className="flex flex-col gap-2">
         <label htmlFor={idEntrada} className="sr-only">Escribe un mensaje</label>
         <div className="flex gap-2">
+          <SelectorFondoChat fondo={fondo} onCambiar={setFondo} />
           <input
             ref={entradaRef}
             id={idEntrada}
@@ -107,14 +110,14 @@ export default function Chat({ mensajes, miUid, estado, onEnviar, encabezadoList
             placeholder={conectado ? 'Escribe un mensaje' : 'Esperando conexión…'}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? idError : undefined}
-            className={`min-w-0 flex-1 rounded-lg border bg-white px-4 py-3 text-texto placeholder:text-texto-secundario focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2 ${error ? 'border-error' : 'border-borde'}`}
+            className={`min-w-0 flex-1 rounded-lg border bg-fondo px-4 py-3 text-texto placeholder:text-texto-secundario focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco focus-visible:ring-offset-2 ${error ? 'border-error' : 'border-borde'}`}
           />
           <Boton type="submit" disabled={!conectado || enviando} className="shrink-0">
             {enviando ? 'Enviando…' : 'Enviar'}
           </Boton>
         </div>
         {error && (
-          <p id={idError} role="alert" className="text-sm text-error">⚠ {error}</p>
+          <p id={idError} role="alert" className="text-sm text-error-texto">⚠ {error}</p>
         )}
       </form>
     </section>

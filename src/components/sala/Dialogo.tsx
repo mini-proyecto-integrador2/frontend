@@ -42,7 +42,7 @@ export default function Dialogo({ titulo, children, acciones, onCerrar }: Props)
         role="dialog"
         aria-modal="true"
         aria-labelledby={idTitulo}
-        className="flex w-full max-w-md flex-col gap-4 rounded-xl border border-borde bg-white p-6 sm:p-8"
+        className="flex w-full max-w-md flex-col gap-4 rounded-xl border border-borde bg-fondo p-6 sm:p-8"
       >
         <h2 id={idTitulo} className="text-xl font-bold text-texto">{titulo}</h2>
         <div className="text-texto-secundario">{children}</div>

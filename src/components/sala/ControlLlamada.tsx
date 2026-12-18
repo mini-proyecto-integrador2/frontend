@@ -6,12 +6,12 @@ type Estado = 'activo' | 'apagado' | 'presentando'
 // ícono y texto en una fila (compacto, para ir flotando sobre el video). En pantallas pequeñas solo el ícono. El estado se ve por color, por el ícono y por el texto (no solo por color).
 const base =
   'flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border-2 px-3 py-2 text-sm font-semibold transition-colors ' +
-  'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2 ' +
+  'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco focus-visible:ring-offset-2 ' +
   'disabled:cursor-not-allowed disabled:border-borde disabled:bg-superficie disabled:text-texto-secundario'
 
 const estados: Record<Estado, string> = {
-  activo: 'border-primario bg-fondo text-primario hover:bg-superficie',
-  apagado: 'border-error bg-error-fondo text-error hover:brightness-95',
+  activo: 'border-primario bg-fondo text-enlace hover:bg-superficie',
+  apagado: 'border-error bg-error-fondo text-error-texto hover:brightness-95',
   presentando: 'border-primario bg-primario text-white hover:bg-primario-oscuro',
 }
 

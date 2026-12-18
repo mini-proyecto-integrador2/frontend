@@ -23,7 +23,7 @@ export default function Carga({
         strokeLinecap="round"
       >
         <circle cx="12" cy="12" r="9" className="opacity-25" />
-        <path d="M21 12a9 9 0 0 0-9-9" className="text-primario" />
+        <path d="M21 12a9 9 0 0 0-9-9" className="text-enlace" />
       </svg>
       <span>{texto}</span>
     </div>

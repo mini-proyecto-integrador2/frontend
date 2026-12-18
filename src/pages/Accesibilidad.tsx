@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 const CORREO = 'luis.yair.valencia@correounivalle.edu.co'
 
 const enlace =
-  'font-semibold text-primario underline rounded hover:text-primario-oscuro focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2'
+  'font-semibold text-enlace underline rounded hover:text-enlace-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco focus-visible:ring-offset-2'
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -19,7 +19,7 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
 export default function Accesibilidad() {
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-4">
-      <div className="rounded-xl border border-borde bg-white p-6">
+      <div className="rounded-xl border border-borde bg-fondo p-6">
         <h1 className="text-2xl font-bold text-texto sm:text-3xl">Declaración de accesibilidad</h1>
         <p className="mt-2 text-base text-texto-secundario">
           Última actualización: 18 de diciembre de 2026.

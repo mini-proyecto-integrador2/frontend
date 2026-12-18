@@ -56,7 +56,7 @@ export default function Inicio() {
         <div className={`mx-auto grid w-full max-w-[1800px] items-center gap-8 px-4 py-6 md:px-10 lg:grid-cols-[1.2fr_1fr] lg:gap-12 [@media(max-height:720px)]:py-3`}>
           <div className="flex flex-col gap-5">
             {state?.cuentaEliminada && <Mensaje tipo="exito">Tu cuenta fue eliminada. Gracias por haber estado en el Salón de Estudio.</Mensaje>}
-            <span className="w-fit rounded-full bg-fondo px-3 py-1 text-base text-acento">Para estudiantes que estudian en grupo</span>
+            <span className="w-fit rounded-full bg-fondo px-3 py-1 text-base text-acento-texto">Para estudiantes que estudian en grupo</span>
             <h1 className={`text-4xl font-semibold leading-tight md:text-5xl xl:[@media(min-height:861px)]:text-6xl [@media(max-height:720px)]:md:text-4xl`}>Tu salón de estudio, en línea y en tiempo real</h1>
             <p className="max-w-2xl text-lg text-texto-secundario md:text-xl">
               Crea una sala, comparte el ID con tu grupo y estudien juntos con chat, audio, video y pantalla compartida. Sin instalar nada.
@@ -86,7 +86,7 @@ export default function Inicio() {
               <Participante nombre="Ana" color="bg-primario" />
               <Participante nombre="Camilo" color="bg-acento" />
               <Participante nombre="Sofía" color="bg-primario-oscuro" />
-              <Participante nombre="Tú" color="bg-texto-secundario" />
+              <Participante nombre="Tú" color="bg-slate-600" />
             </div>
             <p className={`text-center text-base text-texto-secundario [@media(max-height:720px)]:hidden`}>Así se ve una sala en tu Panel</p>
           </div>

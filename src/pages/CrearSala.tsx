@@ -48,7 +48,7 @@ export default function CrearSala() {
 
   return (
     <section className="mx-auto w-full max-w-lg px-4 py-10">
-      <div className="rounded-xl border border-borde bg-white p-6 sm:p-8">
+      <div className="rounded-xl border border-borde bg-fondo p-6 sm:p-8">
         <h1 className="text-2xl font-bold text-texto sm:text-3xl">Crear sala</h1>
         <p className="mt-2 text-sm text-texto-secundario">
           Ponle un nombre a tu sala de estudio. Tú serás el anfitrión.

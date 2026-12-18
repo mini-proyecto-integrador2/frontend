@@ -7,12 +7,12 @@ type Tipo = 'primario' | 'secundario' | 'peligro'
 // con anillo de foco visible (2 px blanco + 3 px azul oscuro) y estado deshabilitado.
 const base =
   'inline-flex items-center justify-center rounded-lg px-5 py-3 font-semibold transition-colors ' +
-  'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primario-oscuro focus-visible:ring-offset-2 ' +
+  'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-foco focus-visible:ring-offset-2 ' +
   'disabled:cursor-not-allowed disabled:border disabled:border-borde disabled:bg-superficie disabled:text-texto-secundario'
 
 const tipos: Record<Tipo, string> = {
   primario: 'bg-primario text-white hover:bg-primario-oscuro',
-  secundario: 'border-2 border-primario bg-fondo text-primario hover:bg-superficie',
+  secundario: 'border-2 border-primario bg-fondo text-enlace hover:bg-superficie',
   peligro: 'bg-error text-white hover:brightness-90',
 }
 

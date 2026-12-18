@@ -11,6 +11,14 @@
       rel="stylesheet"
     />
     <title>Salón de Estudio</title>
+    <script>
+      // Pone el tema antes de pintar la página, para que no se vea un destello blanco en modo oscuro.
+      try {
+        var t = localStorage.getItem('salon-tema')
+        var oscuro = t === 'oscuro' || (t !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro'
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
